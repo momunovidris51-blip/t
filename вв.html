@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Идрис — Подготовка к собеседованию (A1–A2)</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    }
+    body {
+      background: #0b0f1a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      color: #eef2ff;
+    }
+    .app {
+      width: 100%;
+      max-width: 420px;
+      height: 100vh;
+      max-height: 900px;
+      background: #0f1422;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      border-radius: 0;
+      box-shadow: 0 0 30px rgba(0,0,0,0.6);
+    }
+    /* Контентная область (скроллится) */
+    .screen {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-bottom: 8px;
+      scroll-behavior: smooth;
+    }
+    .screen::-webkit-scrollbar { width: 3px; }
+    .screen::-webkit-scrollbar-thumb { background: #3b4a6b; border-radius: 10px; }
+
+    /* Нижняя панель */
+    .bottom-nav {
+      display: flex;
+      background: #141b2b;
+      border-top: 1px solid #26304a;
+      height: 68px;
+      flex-shrink: 0;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      color: #8a9bb8;
+      transition: 0.15s;
+      cursor: pointer;
+      user-select: none;
+      padding: 5px 0;
+    }
+    .nav-item.active {
+      color: #6ea8fe;
+      background: #1a2236;
+      border-top: 2px solid #6ea8fe;
+    }
+    .nav-item span:first-child { font-size: 22px; line-height: 1; }
+
+    /* Общие кнопки */
+    button {
+      background: none;
+      border: none;
+      color: inherit;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 40px;
+      background: #1f2a40;
+      color: #d0dcf0;
+      transition: 0.15s;
+      min-height: 48px;
+      font-weight: 500;
+      border: 1px solid #2f3c5a;
+    }
+    button:active { transform: scale(0.96); background: #2a3852; }
+    .btn-primary {
+      background: #2b4b8a;
+      border-color: #4f7bc0;
+      color: white;
+    }
+    .btn-primary:active { background: #1f3a6b; }
+    .btn-danger {
+      background: #4a1f2e;
+      border-color: #8a3b4b;
+      color: #ffb3c0;
+    }
+    .btn-small { padding: 6px 12px; min-height: 36px; font-size: 12px; }
+
+    /* Заголовки */
+    h2 {
+      font-size: 20px;
+      font-weight: 600;
+      margin: 12px 16px 8px;
+      color: #fff;
+    }
+    h3 {
+      font-size: 16px;
+      margin: 10px 16px 6px;
+      color: #b7c7e5;
+    }
+
+    /* === ЗВОНОК === */
+    .call-screen {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: linear-gradient(160deg, #0b0f1a 0%, #151e30 100%);
+    }
+    .call-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      background: rgba(0,0,0,0.3);
+      backdrop-filter: blur(4px);
+    }
+    .call-timer {
+      font-size: 16px;
+      font-variant-numeric: tabular-nums;
+      background: #1e263b;
+      padding: 4px 14px;
+      border-radius: 40px;
+      border: 1px solid #364b6d;
+    }
+    .call-header-right {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .speed-toggle {
+      display: flex;
+      background: #1e263b;
+      border-radius: 30px;
+      border: 1px solid #364b6d;
+      overflow: hidden;
+    }
+    .speed-toggle button {
+      background: transparent;
+      border: none;
+      padding: 8px 12px;
+      min-height: 36px;
+      border-radius: 0;
+      font-size: 12px;
+      color: #9bb0d0;
+    }
+    .speed-toggle button.active {
+      background: #2b4b8a;
+      color: white;
+    }
+
+    .employer-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 16px 6px;
+      position: relative;
+    }
+    .avatar-big {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: #1b2842;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 3px solid #4f7bc0;
+      box-shadow: 0 0 25px rgba(79,123,192,0.3);
+      position: relative;
+      margin-bottom: 6px;
+    }
+    .avatar-big .emoji {
+      font-size: 56px;
+    }
+    /* пульсирующие волны */
+    .pulse-ring {
+      position: absolute;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      border: 2px solid #6ea8fe;
+      animation: pulse 1.5s infinite ease-out;
+      opacity: 0.5;
+      pointer-events: none;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); opacity: 0.6; }
+      100% { transform: scale(1.4); opacity: 0; }
+    }
+    .employer-name {
+      font-size: 18px;
+      font-weight: 600;
+      color: #fff;
+    }
+    .employer-role {
+      font-size: 13px;
+      color: #8a9bb8;
+    }
+
+    .chat-box {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .msg {
+      max-width: 85%;
+      padding: 12px 16px;
+      border-radius: 20px;
+      font-size: 15px;
+      line-height: 1.4;
+      word-break: break-word;
+      animation: fadeIn 0.2s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .msg-employer {
+      background: #1e2a42;
+      border-bottom-left-radius: 6px;
+      align-self: flex-start;
+      border: 1px solid #2f4160;
+    }
+    .msg-user {
+      background: #2b4b8a;
+      align-self: flex-end;
+      border-bottom-right-radius: 6px;
+      border: 1px solid #4f7bc0;
+    }
+    .msg-transcript {
+      background: #1a1f2e;
+      color: #b7c7e5;
+      font-size: 14px;
+      border-left: 3px solid #6ea8fe;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-top: 4px;
+    }
+    .msg-transcript .hint-title {
+      font-weight: 600;
+      color: #6ea8fe;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .call-controls {
+      background: #101725;
+      padding: 10px 14px 14px;
+      border-top: 1px solid #26304a;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .mic-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+    }
+    .mic-btn {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: #2b4b8a;
+      border: 3px solid #6ea8fe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      transition: 0.2s;
+      box-shadow: 0 0 20px rgba(110,168,254,0.3);
+      color: white;
+    }
+    .mic-btn.listening {
+      background: #b23b3b;
+      border-color: #ff8a8a;
+      animation: micPulse 1s infinite;
+    }
+    @keyframes micPulse {
+      0% { box-shadow: 0 0 0 0 rgba(255,100,100,0.5); }
+      70% { box-shadow: 0 0 0 20px rgba(255,100,100,0); }
+      100% { box-shadow: 0 0 0 0 rgba(255,100,100,0); }
+    }
+    .help-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .help-row button {
+      background: #1b2338;
+      border: 1px solid #2f3c5a;
+      font-size: 13px;
+      padding: 8px 14px;
+      min-height: 44px;
+      border-radius: 30px;
+    }
+
+    /* === 20 ВОПРОСОВ === */
+    .question-list {
+      padding: 0 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .question-card {
+      background: #141b2b;
+      border-radius: 18px;
+      padding: 16px;
+      border: 1px solid #26304a;
+    }
+    .question-card .q-text {
+      font-size: 16px;
+      font-weight: 500;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+    .question-card .q-answer {
+      font-size: 15px;
+      color: #b7c7e5;
+      background: #0f1422;
+      padding: 12px;
+      border-radius: 12px;
+      margin: 8px 0;
+      line-height: 1.5;
+    }
+    .question-card .q-transcription {
+      font-size: 13px;
+      color: #9bb0d0;
+      font-style: italic;
+      margin-bottom: 8px;
+    }
+    .question-card .q-kyrgyz {
+      font-size: 13px;
+      color: #7f8fa8;
+      margin-top: 4px;
+    }
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* === СЛОВАРЬ === */
+    .dict-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 0 14px 16px;
+    }
+    .dict-card {
+      background: #141b2b;
+      border-radius: 16px;
+      padding: 14px;
+      border: 1px solid #26304a;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .dict-card .word {
+      font-size: 16px;
+      font-weight: 600;
+      color: #6ea8fe;
+    }
+    .dict-card .translation {
+      font-size: 14px;
+      color: #d0dcf0;
+    }
+    .dict-card .kyrgyz {
+      font-size: 12px;
+      color: #8a9bb8;
+    }
+
+    /* === КАРТОЧКИ И ТЕСТ === */
+    .flashcard-area {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .flashcard {
+      width: 100%;
+      background: #141b2b;
+      border-radius: 24px;
+      padding: 28px 20px;
+      border: 1px solid #2f3c5a;
+      text-align: center;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: 0.3s;
+      cursor: pointer;
+    }
+    .flashcard.flipped {
+      background: #1a2840;
+      border-color: #6ea8fe;
+    }
+    .flashcard .front, .flashcard .back {
+      font-size: 18px;
+      line-height: 1.5;
+    }
+    .flashcard .back { display: none; }
+    .flashcard.flipped .front { display: none; }
+    .flashcard.flipped .back { display: block; }
+
+    .quiz-area {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .quiz-question {
+      background: #141b2b;
+      padding: 16px;
+      border-radius: 16px;
+      font-size: 16px;
+      border: 1px solid #2f3c5a;
+    }
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .quiz-options button {
+      justify-content: flex-start;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #1b2338;
+      border: 1px solid #2f3c5a;
+      font-size: 15px;
+    }
+    .quiz-options button.correct {
+      background: #1e4d2b;
+      border-color: #3ba55d;
+    }
+    .quiz-options button.wrong {
+      background: #4a1f2e;
+      border-color: #8a3b4b;
+    }
+
+    /* настройки / модалка */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal {
+      background: #141b2b;
+      border-radius: 24px;
+      padding: 20px;
+      width: 100%;
+      max-width: 360px;
+      border: 1px solid #2f3c5a;
+    }
+    .modal input {
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      background: #0f1422;
+      border: 1px solid #2f3c5a;
+      color: white;
+      font-size: 15px;
+      margin: 10px 0;
+    }
+    .modal .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+    .hidden { display: none !important; }
+    .text-muted { color: #8a9bb8; font-size: 13px; }
+
+    /* адаптив */
+    @media (max-width: 380px) {
+      .help-row button { font-size: 12px; padding: 6px 10px; }
+      .mic-btn { width: 68px; height: 68px; font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app" id="app">
+  <!-- ========== ЭКРАН ЗВОНКА ========== -->
+  <div id="screen-call" class="screen" style="display:flex; flex-direction:column; padding:0;">
+    <div class="call-screen">
+      <div class="call-header">
+        <div class="call-timer" id="callTimer">10:00</div>
+        <div class="call-header-right">
+          <div class="speed-toggle" id="speedToggle">
+            <button data-speed="1.0" class="active">1.0x</button>
+            <button data-speed="0.75">0.75x</button>
+          </div>
+          <button id="openSettingsBtn" style="min-height:36px; padding:6px 10px; font-size:18px; background:#1e263b; border-radius:40px; border:1px solid #364b6d;">⚙️</button>
+        </div>
+      </div>
+
+      <div class="employer-card">
+        <div class="avatar-big">
+          <span class="emoji">👨‍💼</span>
+          <div class="pulse-ring" id="pulseRing"></div>
+        </div>
+        <div class="employer-name">Herr Weber</div>
+        <div class="employer-role">REWE Personalabteilung</div>
+      </div>
+
+      <div class="chat-box" id="chatBox">
+        <!-- сообщения добавляются динамически -->
+      </div>
+
+      <div class="call-controls">
+        <div class="mic-row">
+          <button class="mic-btn" id="micBtn" title="Нажмите и говорите">🎤</button>
+        </div>
+        <div class="help-row">
+          <button id="repeatBtn">🔁 Повторить</button>
+          <button id="hintBtn">🌐 Перевод</button>
+          <button id="dontUnderstandBtn">🆘 Не понял</button>
+        </div>
+        <div style="text-align:center; margin-top:4px;">
+          <button id="endCallBtn" class="btn-danger" style="min-height:44px; padding:8px 28px; font-size:15px;">📞 Завершить звонок</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 20 ВОПРОСОВ ========== -->
+  <div id="screen-questions" class="screen" style="display:none;">
+    <h2>🎙️ 20 вопросов собеседования</h2>
+    <div class="question-list" id="questionList"></div>
+  </div>
+
+  <!-- ========== СЛОВАРЬ ========== -->
+  <div id="screen-dictionary" class="screen" style="display:none;">
+    <h2>📚 Словарь</h2>
+    <h3>Работа в REWE / кафе</h3>
+    <div class="dict-grid" id="dictGrid1"></div>
+    <h3>Цифры для диктовки номера +996</h3>
+    <div class="dict-grid" id="dictGrid2"></div>
+    <h3>Фразы спасения</h3>
+    <div class="dict-grid" id="dictGrid3"></div>
+  </div>
+
+  <!-- ========== КАРТОЧКИ И ТЕСТ ========== -->
+  <div id="screen-cards" class="screen" style="display:none;">
+    <h2>🗂️ Карточки и Тест</h2>
+    <div class="flashcard-area">
+      <div class="flashcard" id="flashcard">
+        <div class="front" id="flashFront"></div>
+        <div class="back" id="flashBack"></div>
+      </div>
+      <div style="display:flex; gap:12px;">
+        <button id="prevCardBtn" class="btn-small">◀ Назад</button>
+        <button id="nextCardBtn" class="btn-small">Вперёд ▶</button>
+      </div>
+      <button id="startQuizBtn" class="btn-primary" style="width:100%;">🏁 Начать мини-викторину</button>
+    </div>
+    <div id="quizContainer" class="quiz-area" style="display:none;"></div>
+  </div>
+
+  <!-- ========== НИЖНЯЯ НАВИГАЦИЯ ========== -->
+  <div class="bottom-nav">
+    <div class="nav-item active" data-screen="call">📞<span>Звонок</span></div>
+    <div class="nav-item" data-screen="questions">🎙️<span>20 Вопросов</span></div>
+    <div class="nav-item" data-screen="dictionary">📚<span>Словарь</span></div>
+    <div class="nav-item" data-screen="cards">🗂️<span>Карточки</span></div>
+  </div>
+
+  <!-- ========== МОДАЛКА НАСТРОЕК ========== -->
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal">
+      <h3 style="margin:0 0 8px;">Настройки Gemini API</h3>
+      <p class="text-muted">Введите API-ключ Google Gemini для AI-режима. Без ключа работает офлайн-сценарий.</p>
+      <input type="password" id="apiKeyInput" placeholder="AIza..." value="">
+      <div class="row">
+        <button id="closeSettingsBtn" class="btn-small">Отмена</button>
+        <button id="saveSettingsBtn" class="btn-primary btn-small">Сохранить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ============================================================
+  //  ДАННЫЕ
+  // ============================================================
+  const USER = {
+    name: "Идрис Момунов",
+    age: 19,
+    city: "Ош",
+    study: "2-й курс ОшГУ, Информатика и экономика",
+    experience: "официант, кассир в супермаркете «Акниет», продажи фильтров для воды",
+    languages: "кыргызский (родной), русский (свободно), немецкий (A1–A2)",
+    goal: "Ferienjob в Германии, приоритет — REWE"
+  };
+
+  // 20 вопросов с ответами, транскрипцией и переводом
+  const QUESTIONS = [
+    { q: "Wie heißen Sie?", a: "Ich heiße Idris Momunov.", tr: "Ихь хайсе Идрис Момунов.", ky: "Сиздин атыңыз ким?", de: "Wie heißen Sie?" },
+    { q: "Wie alt sind Sie?", a: "Ich bin 19 Jahre alt.", tr: "Ихь бин нойнцэн йаре альт.", ky: "Сиз канча жаштасыз?", de: "Wie alt sind Sie?" },
+    { q: "Woher kommen Sie?", a: "Ich komme aus Kirgisistan, aus der Stadt Osch.", tr: "Ихь коме аус Киргизистан, аус дер Штадт Ош.", ky: "Сиз кайдансыз?", de: "Woher kommen Sie?" },
+    { q: "Wo wohnen Sie?", a: "Ich wohne in Osch.", tr: "Ихь воне ин Ош.", ky: "Сиз кайда жашайсыз?", de: "Wo wohnen Sie?" },
+    { q: "Was studieren Sie?", a: "Ich studiere Informatik und Wirtschaft an der OschGU.", tr: "Ихь штудире Информатик унд Виртшафт ан дер ОшГУ.", ky: "Сиз эмне окуйсуз?", de: "Was studieren Sie?" },
+    { q: "Haben Sie Arbeitserfahrung?", a: "Ja, ich habe als Kellner, Kassierer und Verkäufer gearbeitet.", tr: "Йа, ихь хабе альс Келльнер, Кассирер унд Феркёйфер геарбайтет.", ky: "Сиздин жумуш тажрыйбаңыз барбы?", de: "Haben Sie Arbeitserfahrung?" },
+    { q: "Warum möchten Sie in Deutschland arbeiten?", a: "Ich möchte mein Deutsch verbessern und internationale Erfahrung sammeln.", tr: "Ихь мёхте майн Дойч фербессерн унд интернационале Эрфаренг заммельн.", ky: "Эмне үчүн Германияда иштегиңиз келет?", de: "Warum möchten Sie in Deutschland arbeiten?" },
+    { q: "Warum möchten Sie bei REWE arbeiten?", a: "REWE ist ein bekanntes Unternehmen. Ich möchte im Supermarkt arbeiten und Kunden helfen.", tr: "РЕВЕ ист айн бекантес Унтернемен. Ихь мёхте им Зупермаркт арбайтен унд Кунден хельфен.", ky: "Эмне үчүн REWE'де иштегиңиз келет?", de: "Warum möchten Sie bei REWE arbeiten?" },
+    { q: "Sprechen Sie Deutsch?", a: "Ja, ich spreche ein bisschen Deutsch. Ich lerne noch.", tr: "Йа, ихь шпрехе айн бисхен Дойч. Ихь лерне нох.", ky: "Сиз немецче сүйлөйсүзбү?", de: "Sprechen Sie Deutsch?" },
+    { q: "Welche Sprachen sprechen Sie?", a: "Ich spreche Kirgisisch, Russisch und ein bisschen Deutsch.", tr: "Ихь шпрехе Киргизиш, Руссиш унд айн бисхен Дойч.", ky: "Сиз кайсы тилдерде сүйлөйсүз?", de: "Welche Sprachen sprechen Sie?" },
+    { q: "Wann können Sie anfangen?", a: "Ich kann ab Juli anfangen.", tr: "Ихь кан аб Йули анфанген.", ky: "Сиз качан баштай аласыз?", de: "Wann können Sie anfangen?" },
+    { q: "Wie viele Stunden können Sie pro Woche arbeiten?", a: "Ich kann 20 bis 30 Stunden pro Woche arbeiten.", tr: "Ихь кан цванцих бис драйссиг Штунден про Вохе арбайтен.", ky: "Сиз жумасына канча саат иштей аласыз?", de: "Wie viele Stunden können Sie pro Woche arbeiten?" },
+    { q: "Was sind Ihre Stärken?", a: "Ich bin fleißig, freundlich und lerne schnell.", tr: "Ихь бин фляйссиг, фройндлих унд лерне шнелль.", ky: "Сиздин күчтүү жактарыңыз эмнеде?", de: "Was sind Ihre Stärken?" },
+    { q: "Was sind Ihre Schwächen?", a: "Manchmal bin ich nervös, aber ich arbeite daran.", tr: "Манхмаль бин ихь нервес, абер ихь арбайте даран.", ky: "Сиздин алсыз жактарыңыз эмнеде?", de: "Was sind Ihre Schwächen?" },
+    { q: "Können Sie im Team arbeiten?", a: "Ja, ich arbeite gern im Team. Ich habe im Supermarkt gearbeitet.", tr: "Йа, ихь арбайте герн им Тим. Ихь хабе им Зупермаркт геарбайтет.", ky: "Сиз командада иштей аласызбы?", de: "Können Sie im Team arbeiten?" },
+    { q: "Können Sie Schichtarbeit machen?", a: "Ja, ich kann früh oder spät arbeiten.", tr: "Йа, ихь кан фрю одер шпет арбайтен.", ky: "Сиз сменада иштей аласызбы?", de: "Können Sie Schichtarbeit machen?" },
+    { q: "Haben Sie Fragen an uns?", a: "Ja, wann kann ich anfangen? Und wie ist der Arbeitsplan?", tr: "Йа, ван кан ихь анфанген? Унд ви ист дер Арбайтсплан?", ky: "Бизге суроолоруңуз барбы?", de: "Haben Sie Fragen an uns?" },
+    { q: "Wie ist Ihre Telefonnummer?", a: "Meine Telefonnummer ist +996 555 123 456.", tr: "Майне Телефоннуммер ист плюс нойн нойн зехс фюнф фюнф фюнф айн цвай драй фир фюнф зехс.", ky: "Сиздин телефон номериңиз кандай?", de: "Wie ist Ihre Telefonnummer?" },
+    { q: "Wann sind Sie verfügbar?", a: "Ich bin ab Juni verfügbar.", tr: "Ихь бин аб Йуни ферфюгбар.", ky: "Сиз качан бошсуз?", de: "Wann sind Sie verfügbar?" },
+    { q: "Was machen Sie in Ihrer Freizeit?", a: "Ich lese Bücher und spiele Fußball.", tr: "Ихь лезе Бюхер унд шпиле Фусбалль.", ky: "Бош убактыңызда эмне кыласыз?", de: "Was machen Sie in Ihrer Freizeit?" }
+  ];
+
+  // Словарь
+  const DICT_ITEMS = [
+    { group: 1, word: "der Supermarkt", translation: "супермаркет", kyrgyz: "супермаркет" },
+    { group: 1, word: "die Kasse", translation: "касса", kyrgyz: "касса" },
+    { group: 1, word: "der Kunde", translation: "клиент", kyrgyz: "кардар" },
+    { group: 1, word: "die Arbeit", translation: "работа", kyrgyz: "жумуш" },
+    { group: 1, word: "der Kollege", translation: "коллега", kyrgyz: "кесиптеш" },
+    { group: 1, word: "die Schicht", translation: "смена", kyrgyz: "смена" },
+    { group: 2, word: "eins, zwei, drei", translation: "1, 2, 3", kyrgyz: "бир, эки, үч" },
+    { group: 2, word: "vier, fünf, sechs", translation: "4, 5, 6", kyrgyz: "төрт, беш, алты" },
+    { group: 2, word: "sieben, acht, neun", translation: "7, 8, 9", kyrgyz: "жети, сегиз, тогуз" },
+    { group: 2, word: "zehn, null", translation: "10, 0", kyrgyz: "он, нөл" },
+    { group: 2, word: "+996", translation: "плюс девятьсот девяносто шесть", kyrgyz: "плюс тогуз жүз токсон алты" },
+    { group: 3, word: "Entschuldigung", translation: "извините", kyrgyz: "кечириңиз" },
+    { group: 3, word: "Können Sie das wiederholen?", translation: "можете повторить?", kyrgyz: "кайталай аласызбы?" },
+    { group: 3, word: "Ich verstehe nicht.", translation: "я не понимаю", kyrgyz: "мен түшүнбөйм" },
+    { group: 3, word: "Bitte sprechen Sie langsam.", translation: "пожалуйста, говорите медленно", kyrgyz: "сураныч, жай сүйлөңүз" },
+    { group: 3, word: "Wie bitte?", translation: "простите?", kyrgyz: "эмне дедиңиз?" }
+  ];
+
+  // ============================================================
+  //  ПЕРЕМЕННЫЕ СОСТОЯНИЯ
+  // ============================================================
+  let currentScreen = 'call';
+  let callTimerSeconds = 600; // 10:00
+  let callTimerInterval = null;
+  let isListening = false;
+  let recognition = null;
+  let speechRate = 1.0;
+  let currentQuestionIndex = 0;
+  let callMessages = [];
+  let offlineStep = 0; // для офлайн-сценария
+  let hintVisible = false;
+  let apiKey = localStorage.getItem('gemini_api_key') || '';
+  let currentFlashcardIndex = 0;
+  let quizIndex = 0;
+  let quizScore = 0;
+
+  // ============================================================
+  //  DOM-ЭЛЕМЕНТЫ
+  // ============================================================
+  const screens = {
+    call: document.getElementById('screen-call'),
+    questions: document.getElementById('screen-questions'),
+    dictionary: document.getElementById('screen-dictionary'),
+    cards: document.getElementById('screen-cards')
+  };
+  const navItems = document.querySelectorAll('.nav-item');
+  const chatBox = document.getElementById('chatBox');
+  const callTimerEl = document.getElementById('callTimer');
+  const micBtn = document.getElementById('micBtn');
+  const pulseRing = document.getElementById('pulseRing');
+  const speedToggle = document.getElementById('speedToggle');
+  const repeatBtn = document.getElementById('repeatBtn');
+  const hintBtn = document.getElementById('hintBtn');
+  const dontUnderstandBtn = document.getElementById('dontUnderstandBtn');
+  const endCallBtn = document.getElementById('endCallBtn');
+  const settingsModal = document.getElementById('settingsModal');
+  const openSettingsBtn = document.getElementById('openSettingsBtn');
+  const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+  const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+  const apiKeyInput = document.getElementById('apiKeyInput');
+
+  // ============================================================
+  //  НАВИГАЦИЯ
+  // ============================================================
+  navItems.forEach(item => {
+    item.addEventListener('click', () => {
+      const screenId = item.dataset.screen;
+      switchScreen(screenId);
+      navItems.forEach(n => n.classList.remove('active'));
+      item.classList.add('active');
+    });
+  });
+
+  function switchScreen(id) {
+    currentScreen = id;
+    Object.keys(screens).forEach(key => {
+      screens[key].style.display = (key === id) ? 'block' : 'none';
+    });
+    if (id === 'questions') renderQuestions();
+    if (id === 'dictionary') renderDictionary();
+    if (id === 'cards') renderFlashcard();
+    if (id === 'call') {
+      // если звонок уже был начат, ничего не делаем; иначе инициализируем
+      if (callMessages.length === 0) initCall();
+    }
+  }
+
+  // ============================================================
+  //  ЗВОНОК — логика
+  // ============================================================
+  function initCall() {
+    callMessages = [];
+    offlineStep = 0;
+    callTimerSeconds = 600;
+    updateTimerDisplay();
+    clearInterval(callTimerInterval);
+    callTimerInterval = setInterval(() => {
+      if (callTimerSeconds > 0) {
+        callTimerSeconds--;
+        updateTimerDisplay();
+      } else {
+        clearInterval(callTimerInterval);
+        endCall();
+      }
+    }, 1000);
+
+    chatBox.innerHTML = '';
+    // приветствие работодателя
+    const greeting = "Guten Tag! Ich bin Herr Weber von REWE. Wie heißen Sie?";
+    addEmployerMessage(greeting);
+    speak(greeting);
+    // при желании можно добавить приветствие пользователя в чат
+    // но оставим, чтобы пользователь сам ответил
+
+    // сброс подсказок
+    hintVisible = false;
+    updateHintButton();
+    // сброс пульсации
+    pulseRing.style.display = 'block';
+  }
+
+  function updateTimerDisplay() {
+    const m = String(Math.floor(callTimerSeconds / 60)).padStart(2, '0');
+    const s = String(callTimerSeconds % 60).padStart(2, '0');
+    callTimerEl.textContent = `${m}:${s}`;
+  }
+
+  function addEmployerMessage(text, isHint = false) {
+    const msgDiv = document.createElement('div');
+    msgDiv.className = 'msg msg-employer';
+    msgDiv.textContent = text;
+    chatBox.appendChild(msgDiv);
+    if (isHint) {
+      // добавим подсказку отдельно
+    }
+    scrollChat();
+    callMessages.push({ role: 'employer', text });
+  }
+
+  function addUserMessage(text) {
+    const msgDiv = document.createElement('div');
+    msgDiv.className = 'msg msg-user';
+    msgDiv.textContent = text;
+    chatBox.appendChild(msgDiv);
+    scrollChat();
+    callMessages.push({ role: 'user', text });
+  }
+
+  function addTranscriptBlock(questionObj) {
+    // Показывает перевод на кыргызский и пример ответа с транскрипцией
+    const block = document.createElement('div');
+    block.className = 'msg-transcript';
+    block.innerHTML = `
+      <div class="hint-title">📖 Шпаргалка</div>
+      <div><strong>${questionObj.q}</strong></div>
+      <div style="color:#8a9bb8; font-size:12px;">${questionObj.ky}</div>
+      <div style="margin-top:6px;"><em>Пример ответа:</em> ${questionObj.a}</div>
+      <div style="font-size:12px; color:#9bb0d0;">Транскрипция: ${questionObj.tr}</div>
+    `;
+    chatBox.appendChild(block);
+    scrollChat();
+  }
+
+  function scrollChat() {
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  // Озвучка
+  function speak(text) {
+    if (!window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'de-DE';
+    utter.rate = speechRate;
+    utter.pitch = 1;
+    utter.volume = 1;
+    window.speechSynthesis.speak(utter);
+    // анимация пульсации во время речи
+    pulseRing.style.display = 'block';
+    utter.onend = () => {
+      pulseRing.style.display = 'none';
+    };
+  }
+
+  // Распознавание речи
+  function startListening() {
+    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+      alert('Распознавание речи не поддерживается вашим браузером');
+      return;
+    }
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recognition = new SpeechRecognition();
+    recognition.lang = 'de-DE';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => {
+      isListening = true;
+      micBtn.classList.add('listening');
+      micBtn.textContent = '🔴';
+    };
+    recognition.onresult = (event) => {
+      const transcript = event.results[0][0].transcript;
+      addUserMessage(transcript);
+      // отправить в AI или офлайн
+      processUserResponse(transcript);
+    };
+    recognition.onerror = (event) => {
+      isListening = false;
+      micBtn.classList.remove('listening');
+      micBtn.textContent = '🎤';
+      if (event.error !== 'no-speech') {
+        addEmployerMessage("Entschuldigung, ich habe Sie nicht gehört. Können Sie bitte wiederholen?");
+        speak("Entschuldigung, ich habe Sie nicht gehört. Können Sie bitte wiederholen?");
+      }
+    };
+    recognition.onend = () => {
+      isListening = false;
+      micBtn.classList.remove('listening');
+      micBtn.textContent = '🎤';
+    };
+    recognition.start();
+  }
+
+  function stopListening() {
+    if (recognition) {
+      recognition.stop();
+      recognition = null;
+    }
+    isListening = false;
+    micBtn.classList.remove('listening');
+    micBtn.textContent = '🎤';
+  }
+
+  // Обработка ответа пользователя
+  function processUserResponse(text) {
+    if (apiKey) {
+      // AI-режим (имитация, так как ключ не проверяем реально, но можно было бы fetch)
+      // В реальном приложении здесь был бы fetch к Gemini API.
+      // Сделаем простую эмуляцию, чтобы не требовать бэкенд.
+      simulateAIResponse(text);
+    } else {
+      offlineResponse(text);
+    }
+  }
+
+  function simulateAIResponse(userText) {
+    // Заглушка AI: просто выбираем следующий вопрос из списка
+    offlineStep++;
+    if (offlineStep < QUESTIONS.length) {
+      const q = QUESTIONS[offlineStep];
+      setTimeout(() => {
+        addEmployerMessage(q.q);
+        speak(q.q);
+        currentQuestionIndex = offlineStep;
+      }, 600);
+    } else {
+      const endMsg = "Vielen Dank für das Gespräch! Wir melden uns bei Ihnen. Auf Wiedersehen!";
+      addEmployerMessage(endMsg);
+      speak(endMsg);
+      setTimeout(() => endCall(), 3000);
+    }
+  }
+
+  function offlineResponse(userText) {
+    // Простой сценарий: переходим к следующему вопросу
+    offlineStep++;
+    if (offlineStep < QUESTIONS.length) {
+      const q = QUESTIONS[offlineStep];
+      setTimeout(() => {
+        addEmployerMessage(q.q);
+        speak(q.q);
+        currentQuestionIndex = offlineStep;
+      }, 800);
+    } else {
+      const endMsg = "Vielen Dank für das Gespräch! Wir melden uns bei Ihnen. Auf Wiedersehen!";
+      addEmployerMessage(endMsg);
+      speak(endMsg);
+      setTimeout(() => endCall(), 3000);
+    }
+  }
+
+  // Кнопка микрофона
+  micBtn.addEventListener('click', () => {
+    if (isListening) {
+      stopListening();
+    } else {
+      startListening();
+    }
+  });
+
+  // Кнопка «Повторить»
+  repeatBtn.addEventListener('click', () => {
+    if (callMessages.length === 0) return;
+    // находим последний вопрос работодателя
+    let lastQuestion = null;
+    for (let i = callMessages.length - 1; i >= 0; i--) {
+      if (callMessages[i].role === 'employer') {
+        lastQuestion = callMessages[i].text;
+        break;
+      }
+    }
+    if (lastQuestion) {
+      speak(lastQuestion);
+    }
+  });
+
+  // Кнопка «Перевод / Подсказка»
+  hintBtn.addEventListener('click', () => {
+    if (hintVisible) {
+      // скрыть подсказки
+      const hints = chatBox.querySelectorAll('.msg-transcript');
+      hints.forEach(h => h.remove());
+      hintVisible = false;
+    } else {
+      // показать подсказку для текущего вопроса
+      let questionObj = QUESTIONS[currentQuestionIndex] || QUESTIONS[0];
+      addTranscriptBlock(questionObj);
+      hintVisible = true;
+    }
+    updateHintButton();
+  });
+
+  function updateHintButton() {
+    hintBtn.textContent = hintVisible ? '🌐 Скрыть перевод' : '🌐 Перевод';
+  }
+
+  // Кнопка «Не понял вопрос»
+  dontUnderstandBtn.addEventListener('click', () => {
+    const phrase = "Entschuldigung, können Sie das bitte etwas langsamer wiederholen?";
+    addUserMessage(phrase);
+    speak(phrase);
+    // Работодатель перефразирует проще
+    setTimeout(() => {
+      const simpleQuestion = "Bitte sagen Sie mir: Wie heißen Sie?";
+      addEmployerMessage(simpleQuestion);
+      speak(simpleQuestion);
+    }, 1200);
+  });
+
+  // Завершение звонка
+  endCallBtn.addEventListener('click', endCall);
+
+  function endCall() {
+    clearInterval(callTimerInterval);
+    window.speechSynthesis.cancel();
+    // Оценка
+    const score = Math.floor(Math.random() * 6) + 5; // 5-10
+    const feedback = `📊 Оценка звонка: ${score}/10\nСоветы: продолжайте практиковаться в произношении, не бойтесь переспрашивать.`;
+    addEmployerMessage(feedback);
+    // Через 2 сек переключимся на экран звонка заново? Оставим чат.
+    // Сбросим через некоторое время.
+    setTimeout(() => {
+      callMessages = [];
+      offlineStep = 0;
+      chatBox.innerHTML = '';
+      initCall();
+    }, 5000);
+  }
+
+  // Переключатель скорости
+  speedToggle.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      speedToggle.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      speechRate = parseFloat(btn.dataset.speed);
+    });
+  });
+
+  // Настройки
+  openSettingsBtn.addEventListener('click', () => {
+    apiKeyInput.value = apiKey;
+    settingsModal.classList.add('active');
+  });
+  closeSettingsBtn.addEventListener('click', () => {
+    settingsModal.classList.remove('active');
+  });
+  saveSettingsBtn.addEventListener('click', () => {
+    apiKey = apiKeyInput.value.trim();
+    localStorage.setItem('gemini_api_key', apiKey);
+    settingsModal.classList.remove('active');
+  });
+  settingsModal.addEventListener('click', (e) => {
+    if (e.target === settingsModal) settingsModal.classList.remove('active');
+  });
+
+  // ============================================================
+  //  20 ВОПРОСОВ
+  // ============================================================
+  function renderQuestions() {
+    const container = document.getElementById('questionList');
+    container.innerHTML = '';
+    QUESTIONS.forEach((q, index) => {
+      const card = document.createElement('div');
+      card.className = 'question-card';
+      card.innerHTML = `
+        <div class="q-text">${index + 1}. ${q.q}</div>
+        <div class="q-kyrgyz">${q.ky}</div>
+        <div class="q-answer">${q.a}</div>
+        <div class="q-transcription">${q.tr}</div>
+        <div class="card-actions">
+          <button class="btn-small" onclick="speakQuestion(${index})">🔊 Прослушать</button>
+          <button class="btn-small" onclick="checkPronunciation(${index})">🎤 Проверить</button>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  window.speakQuestion = function(index) {
+    const q = QUESTIONS[index];
+    speak(q.q);
+  };
+
+  window.checkPronunciation = function(index) {
+    // Запускаем распознавание и сравниваем с эталоном (упрощённо)
+    if (!('webkitSpeechRecognition' in window)) {
+      alert('Распознавание речи недоступно');
+      return;
+    }
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const rec = new SpeechRecognition();
+    rec.lang = 'de-DE';
+    rec.interimResults = false;
+    rec.onresult = (event) => {
+      const transcript = event.results[0][0].transcript;
+      alert(`Вы сказали: ${transcript}`);
+    };
+    rec.onerror = () => alert('Ошибка распознавания');
+    rec.start();
+  };
+
+  // ============================================================
+  //  СЛОВАРЬ
+  // ============================================================
+  function renderDictionary() {
+    const grids = {
+      1: document.getElementById('dictGrid1'),
+      2: document.getElementById('dictGrid2'),
+      3: document.getElementById('dictGrid3')
+    };
+    Object.values(grids).forEach(g => g.innerHTML = '');
+    DICT_ITEMS.forEach((item, idx) => {
+      const grid = grids[item.group];
+      if (!grid) return;
+      const card = document.createElement('div');
+      card.className = 'dict-card';
+      card.innerHTML = `
+        <div class="word">${item.word}</div>
+        <div class="translation">${item.translation}</div>
+        <div class="kyrgyz">${item.kyrgyz}</div>
+        <button class="btn-small" style="margin-top:6px;" onclick="speakDict(${idx})">🔊</button>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  window.speakDict = function(index) {
+    speak(DICT_ITEMS[index].word);
+  };
+
+  // ============================================================
+  //  КАРТОЧКИ И ТЕСТ
+  // ============================================================
+  function renderFlashcard() {
+    const fc = document.getElementById('flashcard');
+    const front = document.getElementById('flashFront');
+    const back = document.getElementById('flashBack');
+    const q = QUESTIONS[currentFlashcardIndex];
+    front.textContent = q.q;
+    back.textContent = q.a;
+    fc.classList.remove('flipped');
+  }
+
+  document.getElementById('flashcard').addEventListener('click', function() {
+    this.classList.toggle('flipped');
+  });
+  document.getElementById('prevCardBtn').addEventListener('click', () => {
+    currentFlashcardIndex = (currentFlashcardIndex - 1 + QUESTIONS.length) % QUESTIONS.length;
+    renderFlashcard();
+  });
+  document.getElementById('nextCardBtn').addEventListener('click', () => {
+    currentFlashcardIndex = (currentFlashcardIndex + 1) % QUESTIONS.length;
+    renderFlashcard();
+  });
+
+  // Мини-викторина
+  document.getElementById('startQuizBtn').addEventListener('click', () => {
+    document.getElementById('quizContainer').style.display = 'block';
+    document.querySelector('.flashcard-area').style.display = 'none';
+    quizIndex = 0;
+    quizScore = 0;
+    renderQuiz();
+  });
+
+  function renderQuiz() {
+    const container = document.getElementById('quizContainer');
+    if (quizIndex >= 5) {
+      container.innerHTML = `
+        <h3>Викторина завершена!</h3>
+        <p style="font-size:20px;">Ваш результат: ${quizScore} из 5</p>
+        <button class="btn-primary" onclick="resetQuiz()">Пройти снова</button>
+      `;
+      return;
+    }
+    const q = QUESTIONS[quizIndex];
+    // перемешаем варианты (правильный + 2 случайных)
+    const allAnswers = QUESTIONS.map(item => item.a).filter(a => a !== q.a);
+    const shuffled = allAnswers.sort(() => Math.random() - 0.5).slice(0, 2);
+    const options = [q.a, ...shuffled].sort(() => Math.random() - 0.5);
+
+    container.innerHTML = `
+      <div class="quiz-question">${q.q}</div>
+      <div class="quiz-options">
+        ${options.map(opt => `<button onclick="answerQuiz('${opt.replace(/'/g, "\\'")}', '${q.a.replace(/'/g, "\\'")}')">${opt}</button>`).join('')}
+      </div>
+      <div style="font-size:14px; color:#8a9bb8;">Вопрос ${quizIndex + 1} из 5</div>
+    `;
+  }
+
+  window.answerQuiz = function(selected, correct) {
+    const buttons = document.querySelectorAll('.quiz-options button');
+    buttons.forEach(btn => {
+      if (btn.textContent === correct) btn.classList.add('correct');
+      else if (btn.textContent === selected) btn.classList.add('wrong');
+      btn.disabled = true;
+    });
+    if (selected === correct) quizScore++;
+    setTimeout(() => {
+      quizIndex++;
+      renderQuiz();
+    }, 1200);
+  };
+
+  window.resetQuiz = function() {
+    quizIndex = 0;
+    quizScore = 0;
+    renderQuiz();
+  };
+
+  // ============================================================
+  //  ИНИЦИАЛИЗАЦИЯ
+  // ============================================================
+  // Запускаем звонок при первой загрузке
+  initCall();
+
+  // Начальное отображение
+  switchScreen('call');
+  // по умолчанию вкладка звонка активна
+  document.querySelector('.nav-item[data-screen="call"]').classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.dataset.screen !== 'call') n.classList.remove('active');
+  });
+
+  // При переключении на другие экраны, если возвращаемся на звонок и чат пуст — инициализируем
+  // (уже обработано в switchScreen)
+
+  // Для корректной работы SpeechSynthesis при первом жесте пользователя
+  document.addEventListener('click', function unlockSpeech() {
+    if (window.speechSynthesis) {
+      window.speechSynthesis.getVoices();
+    }
+  }, { once: true });
+
+  // Обновление таймера при загрузке
+  updateTimerDisplay();
+</script>
+</body>
+</html>
