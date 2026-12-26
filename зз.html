@@ -1,0 +1,2002 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Математика Өлкөсү · 3-класс</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html, body {
+            overflow-x: hidden;
+            width: 100%;
+            min-height: 100vh;
+        }
+        body {
+            background: linear-gradient(135deg, #1a0033, #0d1b3e, #001a33);
+            color: #ffffff;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transition: background 0.8s ease;
+        }
+
+        /* Aurora Background */
+        .aurora {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .aurora-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(70px);
+            opacity: 0.35;
+            animation: auroraMove 14s infinite alternate ease-in-out;
+        }
+        .aurora-blob:nth-child(1) { width: 60vmax; height: 60vmax; background: #ff6bff; top: -20%; left: -15%; }
+        .aurora-blob:nth-child(2) { width: 50vmax; height: 50vmax; background: #00e5ff; bottom: -20%; right: -15%; animation-delay: -4s; }
+        .aurora-blob:nth-child(3) { width: 40vmax; height: 40vmax; background: #ffdd00; top: 30%; left: 35%; animation-delay: -8s; opacity: 0.2; }
+        @keyframes auroraMove {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(6%, 8%) scale(1.2); }
+        }
+
+        /* SVG Waves */
+        .waves {
+            position: fixed;
+            bottom: 0; left: 0;
+            width: 100%;
+            height: 200px;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+        .waves svg { width: 100%; height: 100%; }
+        .wave-path { animation: waveMove 8s linear infinite; }
+        .wave-path:nth-child(2) { animation-duration: 11s; animation-direction: reverse; opacity: 0.7; }
+        .wave-path:nth-child(3) { animation-duration: 14s; opacity: 0.5; }
+        @keyframes waveMove {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Top Bar */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 14px;
+            margin-bottom: 12px;
+            border-radius: 50px;
+            background: rgba(10, 10, 30, 0.75);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 220, 100, 0.4);
+            box-shadow: 0 0 22px rgba(255, 200, 0, 0.2);
+            position: relative;
+            z-index: 10;
+            gap: 8px;
+        }
+        .stars-area {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: #ffd966;
+            text-shadow: 0 0 12px #ffb800;
+            white-space: nowrap;
+        }
+        .stars-icon { font-size: 1.4rem; filter: drop-shadow(0 0 8px gold); }
+        .level-badge {
+            background: linear-gradient(135deg, #ff6bff, #00e5ff);
+            padding: 5px 14px;
+            border-radius: 40px;
+            font-weight: 800;
+            font-size: 0.8rem;
+            box-shadow: 0 0 16px #ff6bff;
+            white-space: nowrap;
+        }
+        .header-actions { display: flex; gap: 6px; align-items: center; }
+        .header-btn {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 40px;
+            padding: 6px 12px;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: 0.2s;
+            backdrop-filter: blur(5px);
+            min-height: 36px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .header-btn:hover { background: rgba(255, 255, 255, 0.25); transform: scale(1.05); }
+        .header-btn.admin { border-color: #ffd966; color: #ffd966; }
+
+        /* Hub */
+        .hub-screen {
+            position: relative;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .hub-title {
+            text-align: center;
+            font-size: 1.6rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #ffd966, #00e5ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            padding: 8px;
+            letter-spacing: 1px;
+        }
+        .hub-subtitle {
+            text-align: center;
+            font-size: 1rem;
+            color: #b8b8e0;
+            margin-top: -8px;
+        }
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            padding: 4px;
+        }
+        @media (min-width: 600px) { .game-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (min-width: 900px) { .game-grid { grid-template-columns: repeat(4, 1fr); } }
+
+        .game-card {
+            background: rgba(25, 25, 60, 0.75);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 24px;
+            padding: 14px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+            text-align: center;
+            min-height: 150px;
+            justify-content: center;
+        }
+        .game-card:hover {
+            transform: translateY(-4px) scale(1.03);
+            border-color: #00e5ff;
+            box-shadow: 0 0 25px #00e5ff;
+            background: rgba(40, 40, 90, 0.85);
+        }
+        .game-card:active { transform: scale(0.97); }
+        .game-card .card-icon { font-size: 2.6rem; filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5)); }
+        .game-card .card-title { font-size: 0.95rem; font-weight: 800; color: #fff; line-height: 1.2; }
+        .game-card .card-stars { font-size: 0.85rem; color: #ffd966; font-weight: 700; text-shadow: 0 0 8px #ffb800; }
+        .game-card.disabled { opacity: 0.35; pointer-events: none; filter: grayscale(1); }
+
+        /* Focus Game */
+        .focus-screen {
+            position: relative;
+            z-index: 5;
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .focus-screen.active { display: flex; }
+        .back-btn {
+            align-self: flex-start;
+            background: linear-gradient(135deg, #ff6bff, #aa00ff);
+            border: 2px solid #fff;
+            color: #fff;
+            font-weight: 800;
+            font-size: 1rem;
+            padding: 10px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            box-shadow: 0 0 20px #ff6bff;
+            transition: 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 50px;
+        }
+        .back-btn:active { transform: scale(0.95); }
+        .game-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+        .game-title {
+            font-size: 1.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #ffd966);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            flex: 1;
+            min-width: 150px;
+        }
+        .game-instruction { font-size: 0.95rem; color: #b8e2ff; font-weight: 600; }
+
+        .question-box {
+            background: rgba(0, 0, 0, 0.45);
+            border-radius: 24px;
+            padding: 20px 14px;
+            text-align: center;
+            font-size: clamp(1.8rem, 5vw, 3rem);
+            font-weight: 800;
+            border: 2px solid rgba(0, 229, 255, 0.5);
+            box-shadow: 0 0 25px rgba(0, 229, 255, 0.25);
+            min-height: 90px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            word-break: break-word;
+            line-height: 1.3;
+        }
+        .question-box.smaller { font-size: clamp(1.1rem, 3vw, 1.6rem); }
+
+        .answer-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        .answer-grid.three { grid-template-columns: repeat(3, 1fr); }
+        .ans-btn {
+            min-height: 68px;
+            padding: 10px;
+            border-radius: 22px;
+            font-size: clamp(1.3rem, 4vw, 1.8rem);
+            font-weight: 800;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: 0.12s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+        }
+        .ans-btn:active { transform: scale(0.94); }
+        .ans-btn.correct { background: linear-gradient(135deg, #00c853, #00e676) !important; border-color: #b9f6ca; box-shadow: 0 0 25px #00e676; }
+        .ans-btn.wrong { background: linear-gradient(135deg, #ff6d00, #ffab00) !important; border-color: #ffd180; animation: shake 0.4s; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+        .feedback {
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: 800;
+            min-height: 40px;
+            padding: 6px;
+            color: #ffd966;
+            text-shadow: 0 0 12px #ffb800;
+        }
+
+        /* Game-specific */
+        .space-board {
+            position: relative;
+            width: 100%;
+            height: 220px;
+            background: #0a0a20;
+            border-radius: 24px;
+            border: 2px solid #3a2a6a;
+            overflow: hidden;
+            box-shadow: 0 0 25px #6a00ff44 inset;
+        }
+        .meteor {
+            position: absolute;
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #ff6b6b, #ff9800);
+            font-weight: 800;
+            font-size: 1.2rem;
+            box-shadow: 0 0 20px #ff6b6b;
+            cursor: pointer;
+            white-space: nowrap;
+            border: 2px solid #fff;
+            transition: top 0.05s linear;
+        }
+        .laser {
+            position: absolute;
+            width: 5px;
+            background: linear-gradient(180deg, #00e5ff, transparent);
+            z-index: 2;
+            pointer-events: none;
+            box-shadow: 0 0 15px #00e5ff;
+        }
+        canvas#clockCanvas {
+            width: 230px;
+            height: 230px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 30px #00e5ff, 0 0 0 5px #1f1f3a;
+            margin: 0 auto;
+            display: block;
+        }
+        .shape-svg { display: block; margin: 0 auto; background: rgba(255,255,255,0.08); border-radius: 20px; padding: 10px; }
+        .pizza-display { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; font-size: 2rem; padding: 8px; }
+        .rocket-path {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: clamp(1.2rem, 4vw, 1.8rem);
+            font-weight: 800;
+            flex-wrap: wrap;
+            padding: 14px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 20px;
+        }
+        .rocket-emoji { font-size: 2.2rem; }
+        .word-problem { font-size: clamp(1rem, 3vw, 1.3rem); line-height: 1.5; font-weight: 600; }
+
+        /* Floating star */
+        .float-star {
+            position: fixed;
+            font-size: 1.8rem;
+            pointer-events: none;
+            z-index: 9999;
+            animation: floatUp 0.8s ease-out forwards;
+        }
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-60px) scale(1.5); }
+        }
+        .confetti-piece {
+            position: fixed;
+            width: 12px;
+            height: 12px;
+            top: -20px;
+            pointer-events: none;
+            z-index: 9999;
+            animation: fall linear forwards;
+        }
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* ============ ADMIN PANEL ============ */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 10000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-overlay.active { display: flex; }
+
+        .modal-box {
+            background: rgba(20, 20, 55, 0.95);
+            backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 220, 100, 0.4);
+            border-radius: 28px;
+            padding: 20px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 0 40px rgba(255, 200, 0, 0.3);
+            position: relative;
+        }
+        .modal-close {
+            position: absolute;
+            top: 12px; right: 12px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            width: 36px; height: 36px;
+            color: #fff;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-close:hover { background: rgba(255, 100, 100, 0.4); }
+
+        .pin-display {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 16px 0;
+        }
+        .pin-dot {
+            width: 20px; height: 20px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.15);
+            border: 2px solid rgba(255,255,255,0.4);
+        }
+        .pin-dot.filled { background: #ffd966; border-color: #ffd966; box-shadow: 0 0 12px #ffd966; }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            max-width: 280px;
+            margin: 16px auto;
+        }
+        .keypad-btn {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 16px;
+            padding: 16px;
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #fff;
+            cursor: pointer;
+            transition: 0.15s;
+            min-height: 56px;
+        }
+        .keypad-btn:hover { background: rgba(255,255,255,0.25); }
+        .keypad-btn:active { transform: scale(0.92); background: rgba(255, 215, 0, 0.4); }
+        .keypad-btn.clear { background: rgba(255, 80, 80, 0.3); border-color: #ff6b6b; }
+
+        .admin-tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+        .admin-tab {
+            flex: 1;
+            min-width: 90px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 14px;
+            padding: 10px 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #ccc;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: center;
+            min-height: 48px;
+        }
+        .admin-tab.active {
+            background: linear-gradient(135deg, #ff6bff, #00e5ff);
+            color: #0a0a1a;
+            border-color: #fff;
+        }
+
+        .admin-section { display: none; }
+        .admin-section.active { display: block; }
+
+        .stat-card {
+            background: rgba(255,255,255,0.06);
+            border-radius: 18px;
+            padding: 14px;
+            margin-bottom: 10px;
+            border: 1px solid rgba(255,255,255,0.12);
+        }
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 0.9rem;
+            border-bottom: 1px dashed rgba(255,255,255,0.1);
+        }
+        .stat-row:last-child { border-bottom: none; }
+        .stat-label { color: #b8b8e0; }
+        .stat-value { font-weight: 800; color: #ffd966; }
+
+        .weak-highlight { color: #ff9800 !important; }
+
+        .admin-input {
+            width: 100%;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 14px;
+            padding: 12px 14px;
+            color: #fff;
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+            outline: none;
+        }
+        .admin-input:focus { border-color: #00e5ff; box-shadow: 0 0 14px #00e5ff; }
+
+        .admin-btn {
+            background: linear-gradient(135deg, #00c853, #00e676);
+            border: none;
+            border-radius: 16px;
+            padding: 12px 18px;
+            color: #fff;
+            font-weight: 800;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.15s;
+            min-height: 48px;
+            width: 100%;
+            margin-bottom: 8px;
+        }
+        .admin-btn:active { transform: scale(0.96); }
+        .admin-btn.danger { background: linear-gradient(135deg, #d50000, #ff1744); }
+        .admin-btn.orange { background: linear-gradient(135deg, #ff6d00, #ffab00); }
+        .admin-btn.blue { background: linear-gradient(135deg, #2979ff, #00b0ff); }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            min-height: 44px;
+        }
+        .checkbox-row input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            accent-color: #00e5ff;
+            cursor: pointer;
+        }
+        .checkbox-row label { cursor: pointer; font-weight: 600; flex: 1; }
+
+        .pin-hint {
+            text-align: center;
+            font-size: 0.8rem;
+            color: #ffd966;
+            margin-top: 8px;
+        }
+
+        .custom-q-item {
+            background: rgba(255,255,255,0.06);
+            border-radius: 14px;
+            padding: 10px;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .custom-q-item .q-text { font-weight: 700; margin-bottom: 4px; }
+        .custom-q-item .q-meta { color: #aaa; font-size: 0.75rem; display: flex; justify-content: space-between; align-items: center; }
+        .custom-q-item .q-del {
+            background: rgba(255,80,80,0.3);
+            border: 1px solid #ff6b6b;
+            color: #fff;
+            border-radius: 10px;
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            cursor: pointer;
+        }
+
+        .small-note { font-size: 0.8rem; color: #b0b0dd; text-align: center; }
+
+        @media (max-width: 480px) {
+            body { padding: 6px; }
+            .game-grid { gap: 8px; }
+            .game-card { min-height: 130px; padding: 10px 6px; }
+            .game-card .card-icon { font-size: 2.2rem; }
+            .game-card .card-title { font-size: 0.85rem; }
+            .ans-btn { min-height: 60px; }
+            canvas#clockCanvas { width: 190px; height: 190px; }
+            .space-board { height: 180px; }
+            .header-btn { font-size: 0.7rem; padding: 5px 8px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Aurora Background -->
+<div class="aurora">
+    <div class="aurora-blob"></div>
+    <div class="aurora-blob"></div>
+    <div class="aurora-blob"></div>
+</div>
+
+<!-- SVG Waves -->
+<div class="waves">
+    <svg viewBox="0 0 1440 200" preserveAspectRatio="none">
+        <path class="wave-path" fill="rgba(0, 229, 255, 0.25)" d="M0,100 C320,180 640,20 960,100 C1280,180 1440,60 1440,60 L1440,200 L0,200 Z"/>
+        <path class="wave-path" fill="rgba(255, 107, 255, 0.2)" d="M0,120 C280,40 600,180 900,100 C1200,20 1440,140 1440,140 L1440,200 L0,200 Z"/>
+        <path class="wave-path" fill="rgba(255, 221, 0, 0.15)" d="M0,150 C400,80 800,200 1200,120 C1440,80 1440,80 1440,80 L1440,200 L0,200 Z"/>
+    </svg>
+</div>
+
+<!-- Top Bar -->
+<header class="top-bar">
+    <div class="stars-area">
+        <span class="stars-icon">⭐</span>
+        <span id="starsDisplay">0</span>
+    </div>
+    <span class="level-badge" id="levelDisplay">1-деңгээл: Башталгыч</span>
+    <div class="header-actions">
+        <button class="header-btn" id="muteToggle">🔊</button>
+        <button class="header-btn" id="themeToggle">🎨</button>
+        <button class="header-btn admin" id="adminBtn">⚙️</button>
+    </div>
+</header>
+
+<!-- ============ HUB SCREEN ============ -->
+<div class="hub-screen" id="hubScreen">
+    <div class="hub-title">🚀 Математика Өлкөсү</div>
+    <div class="hub-subtitle">Оюнду тандап башта!</div>
+    <div class="game-grid" id="gameGrid"></div>
+</div>
+
+<!-- ============ FOCUS SCREEN ============ -->
+<div class="focus-screen" id="focusScreen">
+    <div class="game-header">
+        <button class="back-btn" id="backBtn">← Артка (Оюндарга)</button>
+        <div class="game-title" id="focusTitle"></div>
+    </div>
+    <div class="game-instruction" id="focusInstruction"></div>
+    <div id="gameContent"></div>
+</div>
+
+<!-- ============ ADMIN MODAL ============ -->
+<div class="modal-overlay" id="adminModal">
+    <div class="modal-box" id="adminModalBox">
+        <button class="modal-close" id="adminCloseBtn">✕</button>
+        <div id="adminContent"></div>
+    </div>
+</div>
+
+<script>
+    // ---------- CORE STATE ----------
+    let stars = 0;
+    let level = 1;
+    const levelTitles = [
+        "Башталгыч", "Эсепчи", "Кошуу чебери", "Көбөйтүү устасы", "Бөлүү чебери",
+        "Сандар досу", "Геометрия досу", "Убакыт чебери", "Математика чемпиону", "Математика Баатыры"
+    ];
+    const starsPerLevel = 100;
+    const gameBestStars = {};
+    const gameStats = {}; // { gameId: { correct: 0, total: 0 } }
+
+    let audioCtx = null;
+    let isMuted = false;
+    let masterGain = null;
+
+    // Settings
+    let settings = {
+        pin: '1234',
+        enabledGames: {},
+        multTables: [2,3,4,5,6,7,8,9],
+        difficulty: 'medium', // easy, medium, hard
+        customQuestions: []
+    };
+
+    // Game definitions
+    const games = [
+        { id: 'mult', icon: '🚀', title: 'Көбөйтүү Жадыбалы', instruction: 'Туура жоопту бас! Метеоритти жок кыл!', color: 'blue' },
+        { id: 'addsub', icon: '➕', title: 'Кошуу жана Кемитүү', instruction: 'Туура жоопту танда!', color: 'purple' },
+        { id: 'division', icon: '🍕', title: 'Бөлүү Чебери', instruction: 'Пиццаны бөлүштүр!', color: 'orange' },
+        { id: 'compare', icon: '🐊', title: 'Чоңбу же Кичинеби?', instruction: 'Белгини танда: >, = же <', color: 'blue' },
+        { id: 'missing', icon: '🕵️', title: 'Жашыруун Санды Тап', instruction: 'Жашыруун санды тап!', color: 'purple' },
+        { id: 'clock', icon: '🕐', title: 'Саат Канча Болду?', instruction: 'Саатты окуп, убакытты тап!', color: 'orange' },
+        { id: 'shapes', icon: '📐', title: 'Фигуралар жана Периметр', instruction: 'Фигуранын периметрин эсепте!', color: 'green' },
+        { id: 'pattern', icon: '🔢', title: 'Сандар Катары', instruction: 'Катарды улант!', color: 'purple' },
+        { id: 'truefalse', icon: '✅', title: 'Туурабы же Катабы?', instruction: 'Туура же ката экенин аныкта!', color: 'green' },
+        { id: 'word', icon: '📖', title: 'Кызыктуу Маселелер', instruction: 'Маселени чыгар!', color: 'orange' }
+    ];
+
+    // Initialize settings defaults
+    function initSettings() {
+        games.forEach(g => { settings.enabledGames[g.id] = true; });
+        const saved = localStorage.getItem('mathAdminSettings');
+        if (saved) {
+            try {
+                const parsed = JSON.parse(saved);
+                Object.assign(settings, parsed);
+                if (!settings.enabledGames) {
+                    games.forEach(g => { settings.enabledGames[g.id] = true; });
+                }
+            } catch(e) {}
+        }
+        if (!settings.pin) settings.pin = '1234';
+        if (!settings.multTables || settings.multTables.length === 0) settings.multTables = [2,3,4,5,6,7,8,9];
+        if (!settings.customQuestions) settings.customQuestions = [];
+    }
+    function saveSettings() {
+        localStorage.setItem('mathAdminSettings', JSON.stringify(settings));
+    }
+
+    // Load state
+    function loadState() {
+        initSettings();
+        const savedStars = localStorage.getItem('mathStars2');
+        if (savedStars) stars = parseInt(savedStars, 10);
+        const savedBest = localStorage.getItem('mathGameBest');
+        if (savedBest) {
+            try { Object.assign(gameBestStars, JSON.parse(savedBest)); } catch(e) {}
+        }
+        const savedStats = localStorage.getItem('mathGameStats');
+        if (savedStats) {
+            try { Object.assign(gameStats, JSON.parse(savedStats)); } catch(e) {}
+        }
+        updateLevelAndUI();
+        renderHub();
+    }
+    function saveStars() { localStorage.setItem('mathStars2', stars); }
+    function saveBest() { localStorage.setItem('mathGameBest', JSON.stringify(gameBestStars)); }
+    function saveStats() { localStorage.setItem('mathGameStats', JSON.stringify(gameStats)); }
+
+    function getLevelTitle(levelNum) {
+        return levelTitles[Math.min(levelNum - 1, levelTitles.length - 1)];
+    }
+    function updateLevelAndUI() {
+        level = Math.floor(stars / starsPerLevel) + 1;
+        if (level > levelTitles.length) level = levelTitles.length;
+        const title = getLevelTitle(level);
+        document.getElementById('levelDisplay').innerText = `${level}-деңгээл: ${title}`;
+        document.getElementById('starsDisplay').innerText = stars;
+    }
+
+    function addStars(amount, gameId) {
+        stars += amount;
+        if (gameId) {
+            gameBestStars[gameId] = (gameBestStars[gameId] || 0) + amount;
+            saveBest();
+        }
+        updateLevelAndUI();
+        saveStars();
+        if (stars % starsPerLevel === 0 && stars > 0) celebrate();
+    }
+
+    function recordStat(gameId, correct) {
+        if (!gameStats[gameId]) gameStats[gameId] = { correct: 0, total: 0 };
+        gameStats[gameId].total++;
+        if (correct) gameStats[gameId].correct++;
+        saveStats();
+    }
+
+    function celebrate() {
+        playSound('fanfare');
+        createConfetti();
+    }
+
+    // Sound
+    function initAudio() {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        if (!masterGain) {
+            masterGain = audioCtx.createGain();
+            masterGain.gain.value = isMuted ? 0 : 1;
+            masterGain.connect(audioCtx.destination);
+        }
+    }
+    function playSound(type) {
+        if (isMuted) return;
+        initAudio();
+        const now = audioCtx.currentTime;
+        if (type === 'chime') {
+            [523.25, 659.25, 783.99].forEach((freq, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine'; osc.frequency.value = freq;
+                gain.gain.value = 0.12;
+                osc.connect(gain).connect(audioCtx.destination);
+                osc.start(now + i * 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.3);
+                osc.stop(now + i * 0.08 + 0.3);
+            });
+        } else if (type === 'bounce') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine'; osc.frequency.value = 220;
+            gain.gain.value = 0.12;
+            osc.connect(gain).connect(audioCtx.destination);
+            osc.start();
+            osc.frequency.exponentialRampToValueAtTime(110, now + 0.2);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+            osc.stop(now + 0.25);
+        } else if (type === 'fanfare') {
+            [440, 554.37, 659.25, 880].forEach((freq, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle'; osc.frequency.value = freq;
+                gain.gain.value = 0.14;
+                osc.connect(gain).connect(audioCtx.destination);
+                osc.start(now + i * 0.1);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.4);
+                osc.stop(now + i * 0.1 + 0.4);
+            });
+        }
+    }
+    function createConfetti() {
+        const colors = ['#ff6bff', '#00e5ff', '#ffdd00', '#ff6b6b', '#4dffb5', '#ff9800'];
+        for (let i = 0; i < 50; i++) {
+            const piece = document.createElement('div');
+            piece.className = 'confetti-piece';
+            piece.style.left = Math.random() * 100 + '%';
+            piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+            piece.style.width = (Math.random() * 10 + 6) + 'px';
+            piece.style.height = (Math.random() * 10 + 6) + 'px';
+            piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+            piece.style.animationDuration = (Math.random() * 1.5 + 1) + 's';
+            piece.style.animationDelay = Math.random() * 0.3 + 's';
+            document.body.appendChild(piece);
+            setTimeout(() => piece.remove(), 2500);
+        }
+    }
+    function floatStar(x, y, text) {
+        const el = document.createElement('div');
+        el.className = 'float-star';
+        el.innerText = text || '+10 ⭐';
+        el.style.left = (x - 30) + 'px';
+        el.style.top = (y - 30) + 'px';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 800);
+    }
+
+    // ---------- HUB RENDERING ----------
+    const hubScreen = document.getElementById('hubScreen');
+    const focusScreen = document.getElementById('focusScreen');
+    const gameGrid = document.getElementById('gameGrid');
+    const focusTitle = document.getElementById('focusTitle');
+    const focusInstruction = document.getElementById('focusInstruction');
+    const gameContent = document.getElementById('gameContent');
+
+    function renderHub() {
+        gameGrid.innerHTML = '';
+        games.forEach(g => {
+            const card = document.createElement('div');
+            const enabled = settings.enabledGames[g.id] !== false;
+            card.className = 'game-card' + (enabled ? '' : ' disabled');
+            const best = gameBestStars[g.id] || 0;
+            const starDisplay = best >= 30 ? '⭐⭐⭐' : (best >= 15 ? '⭐⭐' : (best >= 5 ? '⭐' : ''));
+            card.innerHTML = `
+                <div class="card-icon">${g.icon}</div>
+                <div class="card-title">${g.title}</div>
+                <div class="card-stars">${starDisplay || '⭐'}</div>
+            `;
+            if (enabled) {
+                card.addEventListener('click', () => openGame(g.id));
+            }
+            gameGrid.appendChild(card);
+        });
+    }
+
+    let activeGameId = null;
+    let gameCleanup = null;
+
+    function openGame(id) {
+        activeGameId = id;
+        const g = games.find(x => x.id === id);
+        hubScreen.style.display = 'none';
+        focusScreen.classList.add('active');
+        focusTitle.innerText = g.icon + ' ' + g.title;
+        focusInstruction.innerText = g.instruction;
+        gameContent.innerHTML = '';
+        playSound('chime');
+        if (gameCleanup) { gameCleanup(); gameCleanup = null; }
+        switch (id) {
+            case 'mult': startMultiplication(); break;
+            case 'addsub': startAddSub(); break;
+            case 'division': startDivision(); break;
+            case 'compare': startCompare(); break;
+            case 'missing': startMissing(); break;
+            case 'clock': startClock(); break;
+            case 'shapes': startShapes(); break;
+            case 'pattern': startPattern(); break;
+            case 'truefalse': startTrueFalse(); break;
+            case 'word': startWord(); break;
+        }
+    }
+
+    document.getElementById('backBtn').addEventListener('click', () => {
+        if (gameCleanup) { gameCleanup(); gameCleanup = null; }
+        focusScreen.classList.remove('active');
+        hubScreen.style.display = 'flex';
+        renderHub();
+        playSound('chime');
+    });
+
+    // Difficulty helpers
+    function getRange() {
+        if (settings.difficulty === 'easy') return { addMax: 30, addMin: 10, multMax: 5 };
+        if (settings.difficulty === 'hard') return { addMax: 90, addMin: 20, multMax: 9 };
+        return { addMax: 60, addMin: 15, multMax: 8 };
+    }
+
+    // ---------- GAME 1: MULTIPLICATION SPACE SHOOTER ----------
+    function startMultiplication() {
+        gameContent.innerHTML = `
+            <div class="space-board" id="spaceBoard"></div>
+            <div class="answer-grid" id="spaceAnswers"></div>
+            <div class="feedback" id="spaceFeedback"></div>
+        `;
+        const board = document.getElementById('spaceBoard');
+        const answersEl = document.getElementById('spaceAnswers');
+        const feedback = document.getElementById('spaceFeedback');
+        let currentMeteor = null;
+        let correctAnswer = 0;
+        let active = true;
+        let moveInterval = null;
+
+        function spawn() {
+            if (!active) return;
+            if (currentMeteor) currentMeteor.remove();
+            const tables = settings.multTables && settings.multTables.length > 0 ? settings.multTables : [2,3,4,5,6,7,8,9];
+            const a = tables[Math.floor(Math.random() * tables.length)];
+            const b = Math.floor(Math.random() * 8) + 2;
+            correctAnswer = a * b;
+            const meteor = document.createElement('div');
+            meteor.className = 'meteor';
+            meteor.innerText = `${a} × ${b} = ?`;
+            meteor.style.left = Math.random() * 60 + 5 + '%';
+            meteor.style.top = '10px';
+            board.appendChild(meteor);
+            currentMeteor = meteor;
+
+            answersEl.innerHTML = '';
+            const options = [correctAnswer];
+            while (options.length < 4) {
+                const wrong = Math.floor(Math.random() * 60) + 4;
+                if (!options.includes(wrong)) options.push(wrong);
+            }
+            options.sort(() => Math.random() - 0.5);
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'ans-btn';
+                btn.innerText = opt;
+                btn.addEventListener('click', () => {
+                    if (!active) return;
+                    if (opt === correctAnswer) {
+                        btn.classList.add('correct');
+                        playSound('chime');
+                        addStars(10, 'mult');
+                        recordStat('mult', true);
+                        feedback.innerText = '🎯 Азаматсың! Туура!';
+                        const rect = btn.getBoundingClientRect();
+                        floatStar(rect.left + rect.width/2, rect.top, '+10 ⭐');
+                        const laser = document.createElement('div');
+                        laser.className = 'laser';
+                        laser.style.left = (parseFloat(meteor.style.left) + 25) + 'px';
+                        laser.style.top = '80px';
+                        laser.style.height = '140px';
+                        board.appendChild(laser);
+                        setTimeout(() => laser.remove(), 250);
+                        meteor.remove();
+                        currentMeteor = null;
+                        setTimeout(() => { if (active) spawn(); }, 600);
+                    } else {
+                        btn.classList.add('wrong');
+                        playSound('bounce');
+                        recordStat('mult', false);
+                        feedback.innerText = '🤔 Дагы аракет кыл!';
+                        setTimeout(() => btn.classList.remove('wrong'), 400);
+                    }
+                });
+                answersEl.appendChild(btn);
+            });
+
+            let y = 10;
+            clearInterval(moveInterval);
+            moveInterval = setInterval(() => {
+                if (!active || !meteor.parentNode) { clearInterval(moveInterval); return; }
+                y += 0.8;
+                meteor.style.top = y + 'px';
+                if (y > 190) {
+                    clearInterval(moveInterval);
+                    meteor.remove();
+                    if (currentMeteor === meteor) currentMeteor = null;
+                }
+            }, 50);
+        }
+        spawn();
+        gameCleanup = () => { active = false; clearInterval(moveInterval); if (currentMeteor) currentMeteor.remove(); };
+    }
+
+    // ---------- GAME 2: ADDITION & SUBTRACTION ----------
+    function startAddSub() {
+        gameContent.innerHTML = `
+            <div class="question-box" id="asQuestion">45 + 28 = ?</div>
+            <div class="answer-grid" id="asAnswers"></div>
+            <div class="feedback" id="asFeedback"></div>
+        `;
+        const qEl = document.getElementById('asQuestion');
+        const ansEl = document.getElementById('asAnswers');
+        const fb = document.getElementById('asFeedback');
+        let active = true;
+
+        function newQ() {
+            if (!active) return;
+            const r = getRange();
+            const isAdd = Math.random() > 0.5;
+            let a, b, answer;
+            if (isAdd) {
+                a = Math.floor(Math.random() * (r.addMax - r.addMin)) + r.addMin;
+                b = Math.floor(Math.random() * (r.addMax - r.addMin)) + r.addMin;
+                answer = a + b;
+            } else {
+                a = Math.floor(Math.random() * (r.addMax - r.addMin)) + r.addMin + 10;
+                b = Math.floor(Math.random() * (r.addMax - r.addMin)) + r.addMin;
+                if (b > a) [a, b] = [b, a];
+                answer = a - b;
+            }
+            qEl.innerText = `${a} ${isAdd ? '+' : '-'} ${b} = ?`;
+            ansEl.innerHTML = '';
+            const options = [answer];
+            while (options.length < 4) {
+                const wrong = answer + (Math.floor(Math.random() * 20) - 10);
+                if (wrong > 0 && !options.includes(wrong)) options.push(wrong);
+            }
+            options.sort(() => Math.random() - 0.5);
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'ans-btn';
+                btn.innerText = opt;
+                btn.addEventListener('click', () => {
+                    if (!active) return;
+                    if (opt === answer) {
+                        btn.classList.add('correct');
+                        playSound('chime');
+                        addStars(10, 'addsub');
+                        recordStat('addsub', true);
+                        fb.innerText = '🎉 Эң сонун! Туура!';
+                        const rect = btn.getBoundingClientRect();
+                        floatStar(rect.left + rect.width/2, rect.top, '+10 ⭐');
+                        setTimeout(() => { if (active) newQ(); }, 900);
+                    } else {
+                        btn.classList.add('wrong');
+                        playSound('bounce');
+                        recordStat('addsub', false);
+                        fb.innerText = '😊 Дагы аракет кыл!';
+                        setTimeout(() => btn.classList.remove('wrong'), 400);
+                    }
+                });
+                ansEl.appendChild(btn);
+            });
+        }
+        newQ();
+        gameCleanup = () => { active = false; };
+    }
+
+    // ---------- GAME 3: DIVISION PIZZA ----------
+    function startDivision() {
+        gameContent.innerHTML = `
+            <div class="pizza-display" id="pizzaDisplay"></div>
+            <div class="question-box" id="divQuestion">24 ÷ 6 = ?</div>
+            <div class="answer-grid" id="divAnswers"></div>
+            <div class="feedback" id="divFeedback"></div>
+        `;
+        const qEl = document.getElementById('divQuestion');
+        const ansEl = document.getElementById('divAnswers');
+        const fb = document.getElementById('divFeedback');
+        const pizzaEl = document.getElementById('pizzaDisplay');
+        let active = true;
+
+        function newQ() {
+            if (!active) return;
+            const tables = settings.multTables && settings.multTables.length > 0 ? settings.multTables : [2,3,4,5,6,7,8,9];
+            const divisor = tables[Math.floor(Math.random() * tables.length)];
+            const quotient = Math.floor(Math.random() * 8) + 2;
+            const dividend = divisor * quotient;
+            qEl.innerText = `${dividend} ÷ ${divisor} = ?`;
+            pizzaEl.innerHTML = '';
+            const totalSlices = Math.min(dividend, 10);
+            for (let i = 0; i < totalSlices; i++) {
+                const slice = document.createElement('span');
+                slice.innerText = '🍕';
+                pizzaEl.appendChild(slice);
+            }
+            if (dividend > 10) {
+                const more = document.createElement('span');
+                more.innerText = `+${dividend - 10}`;
+                more.style.fontWeight = '800';
+                more.style.fontSize = '1.2rem';
+                more.style.alignSelf = 'center';
+                pizzaEl.appendChild(more);
+            }
+            ansEl.innerHTML = '';
+            const options = [quotient];
+            while (options.length < 4) {
+                const wrong = Math.floor(Math.random() * 10) + 1;
+                if (!options.includes(wrong)) options.push(wrong);
+            }
+            options.sort(() => Math.random() - 0.5);
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'ans-btn';
+                btn.innerText = opt;
+                btn.addEventListener('click', () => {
+                    if (!active) return;
+                    if (opt === quotient) {
+                        btn.classList.add('correct');
+                        playSound('chime');
+                        addStars(10, 'division');
+                        recordStat('division', true);
+                        fb.innerText = '🍕 Азаматсың! Туура бөлдүң!';
+                        const rect = btn.getBoundingClientRect();
+                        floatStar(rect.left + rect.width/2, rect.top, '+10 ⭐');
+                        setTimeout(() => { if (active) newQ(); }, 900);
+                    } else {
+                        btn.classList.add('wrong');
+                        playSound('bounce');
+                        recordStat('division', false);
+                        fb.innerText = '🤔 Кайра аракет кыл!';
+                        setTimeout(() => btn.classList.remove('wrong'), 400);
+                    }
+                });
+                ansEl.appendChild(btn);
+            });
+        }
+        newQ();
+        gameCleanup = () => { active = false; };
+    }
+
+    // ---------- GAME 4: COMPARE ----------
+    function startCompare() {
+        gameContent.innerHTML = `
+            <div class="question-box" id="cmpQuestion">45 + 10 ? 60</div>
+            <div class="answer-grid three" id="cmpAnswers">
+                <button class="ans-btn" data-c=">">&gt;</button>
+                <button class="ans-btn" data-c="=">=</button>
+                <button class="ans-btn" data-c="<">&lt;</button>
+            </div>
+            <div class="feedback" id="cmpFeedback"></div>
+        `;
+        const qEl = document.getElementById('cmpQuestion');
+        const fb = document.getElementById('cmpFeedback');
+        let correct = '';
+        let active = true;
+
+        function newQ() {
+            if (!active) return;
+            const r = getRange();
+            const isExpr = Math.random() > 0.5;
+            if (isExpr) {
+                const a = Math.floor(Math.random() * 20) + 5;
+                const b = Math.floor(Math.random() * 20) + 5;
+                const op = Math.random() > 0.5 ? '+' : '-';
+                const leftVal = op === '+' ? a + b : a - b;
+                const right = Math.floor(Math.random() * 40) + 10;
+                correct = leftVal > right ? '>' : (leftVal < right ? '<' : '=');
+                qEl.innerText = `${a} ${op} ${b} ? ${right}`;
+            } else {
+                const a = Math.floor(Math.random() * (r.addMax + 20)) + 10;
+                const b = Math.floor(Math.random() * (r.addMax + 20)) + 10;
+                correct = a > b ? '>' : (a < b ? '<' : '=');
+                qEl.innerText = `${a} ? ${b}`;
+            }
+        }
+        newQ();
+        document.querySelectorAll('#cmpAnswers .ans-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (!active) return;
+                if (btn.dataset.c === correct) {
+                    btn.classList.add('correct');
+                    playSound('chime');
+                    addStars(10, 'compare');
+                    recordStat('compare', true);
+                    fb.innerText = '🐊 Туура! Азаматсың!';
+                    const rect = btn.getBoundingClientRect();
+                    floatStar(rect.left + rect.width/2, rect.top, '+10 ⭐');
+                    setTimeout(() => { if (active) { btn.classList.remove('correct'); newQ(); } }, 900);
+                } else {
+                    btn.classList.add('wrong');
+                    playSound('bounce');
+                    recordStat('compare', false);
+                    fb.innerText = '😊 Дагы аракет кыл!';
+                    setTimeout(() => btn.classList.remove('wrong'), 400);
+                }
+            });
+        });
+        gameCleanup = () => { active = false; };
+    }
+
+    // ---------- GAME 5: MISSING NUMBER ----------
+    function startMissing() {
+        gameContent.innerHTML = `
+            <div class="question-box" id="missQuestion">[ ? ] + 15 = 40</div>
+            <div class="answer-grid" id="missAnswers"></div>
+            <div class="feedback" id="missFeedback"></div>
+        `;
+        const qEl = document.getElementById('missQuestion');
+        const ansEl = document.getElementById('missAnswers');
+        const fb = document.getElementById('missFeedback');
+        let active = true;
+
+        function newQ() {
+            if (!active) return;
+            const type = Math.floor(Math.random() * 3);
+            let question, answer;
+            if (type === 0) {
+                const a = Math.floor(Math.random() * 30) + 10;
+                const b = Math.floor(Math.random() * 30) + 10;
+                answer = a;
+                question = `[ ? ] + ${b} = ${a + b}`;
+            } else if (type === 1) {
+                const tables = settings.multTables && settings.multTables.length > 0 ? settings.multTables : [2,3,4,5,6,7,8,9];
+                const a = tables[Math.floor(Math.random() * tables.length)];
+                const b = Math.floor(Math.random() * 7) + 2;
+                answer = b;
+                question = `${a} × [ ? ] = ${a * b}`;
+            } else {
+                const a = Math.floor(Math.random() * 60) + 30;
+                const b = Math.floor(Math.random() * 20) + 5;
+                answer = b;
+                question = `${a} - [ ? ] = ${a - b}`;
+            }
+            qEl.innerText = question;
+            ansEl.innerHTML = '';
+            const options = [answer];
+            while (options.length < 4) {
+                const wrong = Math.floor(Math.random() * 50) + 1;
+                if (!options.includes(wrong)) options.push(wrong);
+            }
+            options.sort(() => Math.random() - 0.5);
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'ans-btn';
+                btn.innerText = opt;
+                btn.addEventListener('click', () => {
+                    if (!active) return;
+                    if (opt === answer) {
+                        btn.classList.add('correct');
+                        playSound('chime');
+                        addStars(10, 'missing');
+                        recordStat('missing', true);
+                        fb.innerText = '🕵️ Таптың! Азаматсың!';
+                        const rect = btn.getBoundingClientRect();
+                        floatStar(rect.left + rect.width/2, rect.top, '+10 ⭐');
+                        setTimeout(() => { if (active) newQ(); }, 900);
+                    } else {
+                        btn.classList.add('wrong');
+                        playSound('bounce');
+                        recordStat('missing', false);
+                        fb.innerText = '🤔 Дагы ойлон!';
+                        setTimeout(() => btn.classList.remove('wrong'), 400);
+                    }
+                });
+                ansEl.appendChild(btn);
+            });
+        }
+        newQ();
+        gameCleanup = () => { active = false; };
+    }
+
+    // ---------- GAME 6: CLOCK ----------
+    function startClock() {
+        gameContent.innerHTML = `
+            <canvas id="clockCanvas" width="400" height="400"></canvas>
+            <div class="answer-grid" id="clockAnswers"></div>
+            <div class="feedback" id="clockFeedback"></div>
+        `;
+        const canvas = document.getElementById('clockCanvas');
+        const cctx = canvas.getContext('2d');
+        const ansEl = document.getElementById('clockAnswers');
+        const fb = document.getElementById('clockFeedback');
+        let active = true;
+
+        function drawClock(hour, minute) {
+            const cx = 200, cy = 200, r = 170;
+            cctx.clearRect(0, 0, 400, 400);
+            cctx.beginPath();
+            cctx.arc(cx, cy, r, 0, 2 * Math.PI);
+            cctx.fillStyle = '#fff';
+            cctx.fill();
+            cctx.strokeStyle = '#1f1f3a';
+            cctx.lineWidth = 8;
+            cctx.stroke();
+            for (let i = 0; i < 12; i++) {
+                const angle = (i * Math.PI / 6) - Math.PI / 2;
+                const x1 = cx + (r - 20) * Math.cos(angle);
+                const y1 = cy + (r - 20) * Math.sin(angle);
+                const x2 = cx + (r - 35) * Math.cos(angle);
+                const y2 = cy + (r - 35) * Math.sin(angle);
+                cctx.beginPath();
+                cctx.moveTo(x1, y1);
+                cctx.lineTo(x2, y2);
+                cctx.strokeStyle = '#333';
+                cctx.lineWidth = i % 3 === 0 ? 6 : 3;
+                cctx.stroke();
+                if (i % 3 === 0) {
+                    const num = i === 0 ? 12 : i;
+                    const nx = cx + (r - 55) * Math.cos(angle);
+                    const ny = cy + (r - 55) * Math.sin(angle);
+                    cctx.fillStyle = '#333';
+                    cctx.font = 'bold 28px sans-serif';
+                    cctx.textAlign = 'center';
+                    cctx.textBaseline = 'middle';
+                    cctx.fillText(num, nx, ny);
+                }
+            }
+            const hourAngle = ((hour % 12) + minute / 60) * (Math.PI / 6) - Math.PI / 2;
+            cctx.beginPath();
+            cctx.moveTo(cx, cy);
+            cctx.lineTo(cx + 80 * Math.cos(hourAngle), cy + 80 * Math.sin(hourAngle));
+            cctx.strokeStyle = '#000';
+            cctx.lineWidth = 10;
+            cctx.lineCap = 'round';
+            cctx.stroke();
+            const minuteAngle = minute * (Math.PI / 30) - Math.PI / 2;
+            cctx.beginPath();
+            cctx.moveTo(cx, cy);
+            cctx.lineTo(cx + 120 * Math.cos(minuteAngle), cy + 120 * Math.sin(minuteAngle));
+            cctx.strokeStyle = '#ff1744';
+            cctx.lineWidth = 6;
+            cctx.stroke();
+            cctx.beginPath();
+            cctx.arc(cx, cy, 10, 0, 2 * Math.PI);
+            cctx.fillStyle = '#1f1f3a';
+            cctx.fill();
+        }
+
+        function newQ() {
+            if (!active) return;
+            const hour = Math.floor(Math.random() * 12) + 1;
+            const minute = [0, 15, 30, 45][Math.floor(Math.random() * 4)];
+            drawClock(hour, minute);
+            const correct = `${hour}:${minute.toString().padStart(2, '0')}`;
+            ansEl.innerHTML = '';
+            const options = [correct];
+            while (options.length < 4) {
+                const h = Math.floor(Math.random() * 12) + 1;
+                const m = [0, 15, 30, 45][Math.floor(Math.random() * 4)];
+                const t = `${h}:${m.toString().padStart(2, '0')}`;
+                if (!options.includes(t)) options.push(t);
+            }
+            options.sort(() => Math.random() - 0.5);
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'ans-btn';
+                btn.innerText = opt;
+                btn.addEventListener('click', () => {
+                    if (!active) return;
+                    if (opt === correct) {
+                        btn.classList.add('correct');
+                        playSound('chime');
+                        addStars(10, 'clock');
+                        recordStat('clock', true);
+                        fb.innerText = '🕐 Туура! Азаматсың!';
+                        const rect = btn.getBoundingClientRect();
+                        floatStar(rect.left + rect.width/2, rect.top, '+10 ⭐');
+                        setTimeout(() => { if (active) newQ(); }, 900);
+                    } else {
+                        btn.classList.add('wrong');
+                        playSound('bounce');
+                        recordStat('clock', false);
+                        fb.innerText = '🤔 Кайра кара!';
+                        setTimeout(() => btn.classList.remove('wrong'), 400);
+                    }
+                });
+                ansEl.appendChild(btn);
+            });
+        }
+        newQ();
+        gameCleanup = () => { active = false; };
+    }
+
+    // ---------- GAME 7: SHAPES & PERIMETER ----------
+    function startShapes() {
+        gameContent.innerHTML = `
+            <div id="shapeDisplay"></div>
+            <div class="question-box smaller" id="shapeQuestion">Квадраттын периметри?</div>
+            <div class="answer-grid" id="shapeAnswers"></div>
+            <div class="feedback" id="shapeFeedback"></div>
+        `;
+        const display = document.getElementById('shapeDisplay');
+        const qEl = document.getElementById('shapeQuestion');
+        const ansEl = document.getElementById('shapeAnswers');
+        const fb = document.getElementById('shapeFeedback');
+        let active = true;
+
+        function newQ() {
+            if (!active) return;
+            const type = ['square', 'rect', 'triangle'][Math.floor(Math.random() * 3)];
+            let question, answer, svg;
+            if (type === 'square') {
+                const side = Math.floor(Math.random() * 8) + 2;
+                question = `Жактары ${side} см болгон квадраттын периметри канча?`;
+                answer = side * 4;
+                svg = `<svg width="160" height="160" viewBox="0 0 160 160" class="shape-svg">
+                    <rect x="30" y="30" width="100" height="100" fill="rgba(0,229,255,0.25)" stroke="#00e5ff" stroke-width="4"/>
+                    <text x="80" y="150" fill="#fff" font-size="18" text-anchor="middle" font-weight="bold">${side} см</text>
+                    <text x="145" y="85" fill="#fff" font-size="18" text-anchor="middle" font-weight="bold">${side} см</text>
+                </svg>`;
+            } else if (type === 'rect') {
+                const a = Math.floor(Math.random() * 8) + 2;
+                const b = Math.floor(Math.random() * 8) + 2;
+                question = `Жактары ${a} см жана ${b} см болгон тик бурчтуктун периметри канча?`;
+                answer = 2 * (a + b);
+                svg = `<svg width="180" height="140" viewBox="0 0 180 140" class="shape-svg">
+                    <rect x="20" y="30" width="140" height="80" fill="rgba(255,107,255,0.25)" stroke="#ff6bff" stroke-width="4"/>
+                    <text x="90" y="130" fill="#fff" font-size="16" text-anchor="middle" font-weight="bold">${a} см</text>
+                    <text x="170" y="75" fill="#fff" font-size="16" text-anchor="middle" font-weight="bold">${b} см</text>
+                </svg>`;
+            } else {
+                const a = Math.floor(Math.random() * 6) + 2;
+                const b = Math.floor(Math.random() * 6) + 2;
+                const c = Math.floor(Math.random() * 6) + 2;
+                question = `Жактары ${a}, ${b}, ${c} см болгон үч бурчтуктун периметри канча?`;
+                answer = a + b + c;
+                svg = `<svg width="180" height="160" viewBox="0 0 180 160" class="shape-svg">
+                    <polygon points="90,20 20,130 160,130" fill="rgba(255,221,0,0.25)" stroke="#ffdd00" stroke-width="4"/>
+                    <text x="55" y="80" fill="#fff" font-size="16" text-anchor="middle" font-weight="bold">${a}</text>
+                    <text x="125" y="80" fill="#fff" font-size="16" text-anchor="middle" font-weight="bold">${b}</text>
+                    <text x="90" y="150" fill="#fff" font-size="16" text-anchor="middle" font-weight="bold">${c}</text>
+                </svg>`;
+            }
+            display.innerHTML = svg;
+            qEl.innerText = question;
+            ansEl.innerHTML = '';
+            const options = [answer];
+            while (options.length < 4) {
+                const wrong = answer + (Math.floor(Math.random() * 10) - 5);
+                if (wrong > 0 && !options.includes(wrong)) options.push(wrong);
+            }
+            options.sort(() => Math.random() - 0.5);
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'ans-btn';
+                btn.innerText = opt + ' см';
+                btn.addEventListener('click', () => {
+                    if (!active) return;
+                    if (opt === answer) {
+                        btn.classList.add('correct');
+                        playSound('chime');
+                        addStars(10, 'shapes');
+                        recordStat('shapes', true);
+                        fb.innerText = '📐 Туура! Сонун эсептедиң!';
+                        const rect = btn.getBoundingClientRect();
+                        floatStar(rect.left + rect.width/2, rect.top, '+10 ⭐');
+                        setTimeout(() => { if (active) newQ(); }, 900);
+                    } else {
+                        btn.classList.add('wrong');
+                        playSound('bounce');
+                        recordStat('shapes', false);
+                        fb.innerText = '😊 Дагы аракет кыл!';
+                        setTimeout(() => btn.classList.remove('wrong'), 400);
+                    }
+                });
+                ansEl.appendChild(btn);
+            });
+        }
+        newQ();
+        gameCleanup = () => { active = false; };
+    }
+
+    // ---------- GAME 8: SKIP COUNTING ----------
+    function startPattern() {
+        gameContent.innerHTML = `
+            <div class="rocket-path" id="rocketPath"></div>
+            <div class="answer-grid" id="patternAnswers"></div>
+            <div class="feedback" id="patternFeedback"></div>
+        `;
+        const pathEl = document.getElementById('rocketPath');
+        const ansEl = document.getElementById('patternAnswers');
+        const fb = document.getElementById('patternFeedback');
+        let active = true;
+
+        function newQ() {
+            if (!active) return;
+            const step = [2, 3, 5, 10, 20, 50, 100][Math.floor(Math.random() * 7)];
+            const start = step * (Math.floor(Math.random() * 5) + 1);
+            const seq = [];
+            for (let i = 0; i < 5; i++) seq.push(start + i * step);
+            const missIdx = Math.floor(Math.random() * 3) + 1;
+            const missVal = seq[missIdx];
+            pathEl.innerHTML = '';
+            seq.forEach((v, i) => {
+                const span = document.createElement('span');
+                span.innerText = i === missIdx ? '?' : v;
+                if (i === missIdx) span.style.color = '#ffd966';
+                pathEl.appendChild(span);
+                if (i < seq.length - 1) {
+                    const sep = document.createElement('span');
+                    sep.innerText = ',';
+                    pathEl.appendChild(sep);
+                }
+            });
+            const rocket = document.createElement('span');
+            rocket.className = 'rocket-emoji';
+            rocket.innerText = '🚀';
+            pathEl.appendChild(rocket);
+
+            ansEl.innerHTML = '';
+            const options = [missVal];
+            while (options.length < 4) {
+                const wrong = missVal + (Math.floor(Math.random() * step * 2) - step);
+                if (wrong > 0 && !options.includes(wrong)) options.push(wrong);
+            }
+            options.sort(() => Math.random() - 0.5);
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'ans-btn';
+                btn.innerText = opt;
+                btn.addEventListener('click', () => {
+                    if (!active) return;
+                    if (opt === missVal) {
+                        btn.classList.add('correct');
+                        playSound('chime');
+                        addStars(10, 'pattern');
+                        recordStat('pattern', true);
+                        fb.innerText = '🚀 Ракета учуп кетти! Туура!';
+                        const rect = btn.getBoundingClientRect();
+                        floatStar(rect.left + rect.width/2, rect.top, '+10 ⭐');
+                        setTimeout(() => { if (active) newQ(); }, 900);
+                    } else {
+                        btn.classList.add('wrong');
+                        playSound('bounce');
+                        recordStat('pattern', false);
+                        fb.innerText = '🤔 Кайра эсептеп көр!';
+                        setTimeout(() => btn.classList.remove('wrong'), 400);
+                    }
+                });
+                ansEl.appendChild(btn);
+            });
+        }
+        newQ();
+        gameCleanup = () => { active = false; };
+    }
+
+    // ---------- GAME 9: TRUE/FALSE ----------
+    function startTrueFalse() {
+        gameContent.innerHTML = `
+            <div class="question-box" id="tfQuestion">7 × 3 = 21</div>
+            <div class="answer-grid">
+                <button class="ans-btn" id="tfTrue" style="background:linear-gradient(135deg,#00c853,#00e676);">Туура ✅</button>
+                <button class="ans-btn" id="tfFalse" style="background:linear-gradient(135deg,#d50000,#ff1744);">Ката ❌</button>
+            </div>
+            <div class="feedback" id="tfFeedback"></div>
+        `;
+        const qEl = document.getElementById('tfQuestion');
+        const fb = document.getElementById('tfFeedback');
+        const trueBtn = document.getElementById('tfTrue');
+        const falseBtn = document.getElementById('tfFalse');
+        let correct = true;
+        let active = true;
+
+        function newQ() {
+            if (!active) return;
+            const type = Math.floor(Math.random() * 3);
+            let a, b, result, isTrue;
+            if (type === 0) {
+                a = Math.floor(Math.random() * 8) + 2;
+                b = Math.floor(Math.random() * 8) + 2;
+                result = a * b;
+                isTrue = Math.random() > 0.5;
+                if (!isTrue) result += Math.floor(Math.random() * 10) + 1;
+                qEl.innerText = `${a} × ${b} = ${result}`;
+            } else if (type === 1) {
+                a = Math.floor(Math.random() * 40) + 10;
+                b = Math.floor(Math.random() * 30) + 5;
+                result = a + b;
+                isTrue = Math.random() > 0.5;
+                if (!isTrue) result += Math.floor(Math.random() * 10) + 1;
+                qEl.innerText = `${a} + ${b} = ${result}`;
+            } else {
+                a = Math.floor(Math.random() * 60) + 20;
+                b = Math.floor(Math.random() * 20) + 5;
+                result = a - b;
+                isTrue = Math.random() > 0.5;
+                if (!isTrue) result += Math.floor(Math.random() * 10) + 1;
+                qEl.innerText = `${a} - ${b} = ${result}`;
+            }
+            correct = isTrue;
+        }
+        newQ();
+
+        function handle(isTrueBtn) {
+            if (!active) return;
+            const btn = isTrueBtn ? trueBtn : falseBtn;
+            const isCorrect = (isTrueBtn === correct);
+            if (isCorrect) {
+                btn.classList.add('correct');
+                playSound('chime');
+                addStars(10, 'truefalse');
+                recordStat('truefalse', true);
+                fb.innerText = isTrueBtn ? '✅ Туура! Азаматсың!' : '✅ Туура! Сонун!';
+                const rect = btn.getBoundingClientRect();
+                floatStar(rect.left + rect.width/2, rect.top, '+10 ⭐');
+                setTimeout(() => {
+                    if (active) { btn.classList.remove('correct'); newQ(); }
+                }, 900);
+            } else {
+                btn.classList.add('wrong');
+                playSound('bounce');
+                recordStat('truefalse', false);
+                fb.innerText = isTrueBtn ? '❌ Ката! Дагы аракет кыл!' : '❌ Ката! Кайра кара!';
+                setTimeout(() => btn.classList.remove('wrong'), 400);
+            }
+        }
+        trueBtn.addEventListener('click', () => handle(true));
+        falseBtn.addEventListener('click', () => handle(false));
+        gameCleanup = () => { active = false; };
+    }
+
+    // ---------- GAME 10: WORD PROBLEMS ----------
+    function startWord() {
+        gameContent.innerHTML = `
+            <div class="question-box smaller" id="wordQuestion"><span class="word-problem"></span></div>
+            <div class="answer-grid" id="wordAnswers"></div>
+            <div class="feedback" id="wordFeedback"></div>
+        `;
+        const qEl = document.getElementById('wordQuestion');
+        const ansEl = document.getElementById('wordAnswers');
+        const fb = document.getElementById('wordFeedback');
+        let active = true;
+
+        const defaultProblems = [
+            { q: "Айбекте 24 алма 🍎 бар эле, ал досуна 8 алма берди. Канча алма калды?", a: 16 },
+            { q: "Бир кутуда 6 карандаш ✏️ болсо, 4 кутуда канча карандаш бар?", a: 24 },
+            { q: "Мектепте 45 окуучу 🧑‍🎓 бар, алардын 20сы кыздар. Канча эркек балдар бар?", a: 25 },
+            { q: "Бир үймөдө 5 алма 🍏 бар, 3 үймөдө канча алма бар?", a: 15 },
+            { q: "Апа 30 жумуртка 🥚ны 5 тарелкага барабар бөлдү. Ар бир тарелкада канча жумуртка?", a: 6 },
+            { q: "Бакта 12 куш 🐦 бар эле, 5 учуп кетти. Канча куш калды?", a: 7 },
+            { q: "Бир дүкөндө 8 шоколад 🍫 бар, 7 дүкөндө канча шоколад бар?", a: 56 }
+        ];
+
+        function getAllProblems() {
+            const custom = (settings.customQuestions || []).map(c => ({ q: c.q, a: c.a, custom: true }));
+            return [...defaultProblems, ...custom];
+        }
+
+        function newQ() {
+            if (!active) return;
+            const problems = getAllProblems();
+            const p = problems[Math.floor(Math.random() * problems.length)];
+            qEl.innerHTML = `<span class="word-problem">${p.q}</span>`;
+            ansEl.innerHTML = '';
+            const options = [p.a];
+            while (options.length < 4) {
+                const wrong = p.a + (Math.floor(Math.random() * 15) - 7);
+                if (wrong > 0 && !options.includes(wrong)) options.push(wrong);
+            }
+            options.sort(() => Math.random() - 0.5);
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'ans-btn';
+                btn.innerText = opt;
+                btn.addEventListener('click', () => {
+                    if (!active) return;
+                    if (opt === p.a) {
+                        btn.classList.add('correct');
+                        playSound('chime');
+                        addStars(10, 'word');
+                        recordStat('word', true);
+                        fb.innerText = '📖 Азаматсың! Туура жооп!';
+                        const rect = btn.getBoundingClientRect();
+                        floatStar(rect.left + rect.width/2, rect.top, '+10 ⭐');
+                        setTimeout(() => { if (active) newQ(); }, 900);
+                    } else {
+                        btn.classList.add('wrong');
+                        playSound('bounce');
+                        recordStat('word', false);
+                        fb.innerText = '😊 Дагы аракет кыл!';
+                        setTimeout(() => btn.classList.remove('wrong'), 400);
+                    }
+                });
+                ansEl.appendChild(btn);
+            });
+        }
+        newQ();
+        gameCleanup = () => { active = false; };
+    }
+
+    // ---------- MUTE & THEME ----------
+    document.getElementById('muteToggle').addEventListener('click', function() {
+        isMuted = !isMuted;
+        this.innerText = isMuted ? '🔇' : '🔊';
+        if (masterGain) masterGain.gain.value = isMuted ? 0 : 1;
+    });
+
+    let themeIndex = 0;
+    const themes = [
+        { bg: 'linear-gradient(135deg, #1a0033, #0d1b3e, #001a33)', wave1: 'rgba(0, 229, 255, 0.25)', wave2: 'rgba(255, 107, 255, 0.2)' },
+        { bg: 'linear-gradient(135deg, #001a33, #003d33, #1a3300)', wave1: 'rgba(0, 255, 136, 0.25)', wave2: 'rgba(255, 221, 0, 0.2)' },
+        { bg: 'linear-gradient(135deg, #33001a, #3e0d1b, #331a00)', wave1: 'rgba(255, 107, 107, 0.25)', wave2: 'rgba(255, 180, 0, 0.2)' },
+        { bg: 'linear-gradient(135deg, #1a0033, #330033, #0d1b3e)', wave1: 'rgba(200, 100, 255, 0.25)', wave2: 'rgba(0, 229, 255, 0.2)' }
+    ];
+    document.getElementById('themeToggle').addEventListener('click', () => {
+        themeIndex = (themeIndex + 1) % themes.length;
+        document.body.style.background = themes[themeIndex].bg;
+        document.querySelectorAll('.wave-path')[0].setAttribute('fill', themes[themeIndex].wave1);
+        document.querySelectorAll('.wave-path')[1].setAttribute('fill', themes[themeIndex].wave2);
+        playSound('chime');
+    });
+
+    // ============ ADMIN PANEL ============
+    const adminModal = document.getElementById('adminModal');
+    const adminContent = document.getElementById('adminContent');
+    const adminCloseBtn = document.getElementById('adminCloseBtn');
+    let adminPinEntered = '';
+    let adminUnlocked = false;
+
+    document.getElementById('adminBtn').addEventListener('click', () => {
+        adminPinEntered = '';
+        adminUnlocked = false;
+        openAdminPinScreen();
+        adminModal.classList.add('active');
+    });
+    adminCloseBtn.addEventListener('click', () => {
+        adminModal.classList.remove('active');
+    });
+
+    function openAdminPinScreen() {
+        const hintText = localStorage.getItem('adminPinShown') ? '' : `<div class="pin-hint">💡 Демейки PIN: 1234</div>`;
+        if (!localStorage.getItem('adminPinShown')) localStorage.setItem('adminPinShown', '1');
+        adminContent.innerHTML = `
+            <h2 style="text-align:center; margin-bottom:6px; font-size:1.2rem;">⚙️ Мугалим панели</h2>
+            <p style="text-align:center; color:#b8b8e0; font-size:0.85rem;">4 орундуу PIN кодду киргизиңиз</p>
+            <div class="pin-display" id="pinDisplay">
+                <div class="pin-dot"></div>
+                <div class="pin-dot"></div>
+                <div class="pin-dot"></div>
+                <div class="pin-dot"></div>
+            </div>
+            <div class="keypad" id="keypad">
+                ${[1,2,3,4,5,6,7,8,9].map(n => `<button class="keypad-btn" data-n="${n}">${n}</button>`).join('')}
+                <button class="keypad-btn clear" data-clear="1">C</button>
+                <button class="keypad-btn" data-n="0">0</button>
+                <button class="keypad-btn" data-enter="1">✓</button>
+            </div>
+            ${hintText}
+        `;
+        document.getElementById('keypad').addEventListener('click', (e) => {
+            const btn = e.target.closest('.keypad-btn');
+            if (!btn) return;
+            if (btn.dataset.clear) {
+                adminPinEntered = '';
+                updatePinDots();
+            } else if (btn.dataset.enter) {
+                if (adminPinEntered === settings.pin) {
+                    adminUnlocked = true;
+                    renderAdminPanel();
+                } else {
+                    adminPinEntered = '';
+                    updatePinDots();
+                    const hint = document.querySelector('.pin-hint');
+                    if (hint) hint.innerText = '❌ Ката PIN! Кайра аракет кыл.';
+                    if (hint) hint.style.color = '#ff6b6b';
+                }
+            } else if (btn.dataset.n) {
+                if (adminPinEntered.length < 4) {
+                    adminPinEntered += btn.dataset.n;
+                    updatePinDots();
+                }
+                if (adminPinEntered.length === 4) {
+                    setTimeout(() => {
+                        if (adminPinEntered === settings.pin) {
+                            adminUnlocked = true;
+                            renderAdminPanel();
+                        } else {
+                            adminPinEntered = '';
+                            updatePinDots();
+                            const hint = document.querySelector('.pin-hint');
+                            if (hint) { hint.innerText = '❌ Ката PIN! Кайра аракет кыл.'; hint.style.color = '#ff6b6b'; }
+                        }
+                    }, 200);
+                }
+            }
+        });
+    }
+
+    function updatePinDots() {
+        const dots = document.querySelectorAll('#pinDisplay .pin-dot');
+        dots.forEach((d, i) => {
+            d.classList.toggle('filled', i < adminPinEntered.length);
+        });
+    }
+
+    function renderAdminPanel() {
+        adminContent.innerHTML = `
+            <h2 style="text-align:center; margin-bottom:10px; font-size:1.2rem;">⚙️ Мугалим панели</h2>
+            <div class="admin-tabs">
+                <button class="admin-tab active" data-atab="stats">📊 Статистика</button>
+                <button class="admin-tab" data-atab="addq">➕ Маселе Кошуу</button>
+                <button class="admin-tab" data-atab="settings">🎛️ Оюн Жөндөөлөрү</button>
+            </div>
+            <div id="adminStats" class="admin-section active"></div>
+            <div id="adminAddQ" class="admin-section"></div>
+            <div id="adminSettings" class="admin-section"></div>
+            <button class="admin-btn blue" id="exitAdminBtn" style="margin-top:14px;">Окуучу режимине кайтуу</button>
+        `;
+        document.querySelectorAll('.admin-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById('admin' + tab.dataset.atab.charAt(0).toUpperCase() + tab.dataset.atab.slice(1)).classList.add('active');
+            });
+        });
+        document.getElementById('exitAdminBtn').addEventListener('click', () => {
+            adminModal.classList.remove('active');
+            renderHub();
+        });
+        renderAdminStats();
+        renderAdminAddQ();
+        renderAdminSettings();
+    }
+
+    function renderAdminStats() {
+        const el = document.getElementById('adminStats');
+        let totalCorrect = 0, totalQ = 0;
+        Object.values(gameStats).forEach(s => {
+            totalCorrect += s.correct;
+            totalQ += s.total;
+        });
+        const accuracy = totalQ > 0 ? Math.round((totalCorrect / totalQ) * 100) : 0;
+
+        // Per-game breakdown
+        let gameRows = '';
+        games.forEach(g => {
+            const s = gameStats[g.id] || { correct: 0, total: 0 };
+            const acc = s.total > 0 ? Math.round((s.correct / s.total) * 100) : 0;
+            const weak = s.total >= 3 && acc < 50;
+            gameRows += `
+                <div class="stat-row">
+                    <span class="stat-label">${g.icon} ${g.title}</span>
+                    <span class="stat-value ${weak ? 'weak-highlight' : ''}">${s.correct}/${s.total} ${s.total > 0 ? '(' + acc + '%)' : ''}</span>
+                </div>
+            `;
+        });
+
+        el.innerHTML = `
+            <div class="stat-card">
+                <div class="stat-row"><span class="stat-label">⭐ Жалпы жылдыздар</span><span class="stat-value">${stars}</span></div>
+                <div class="stat-row"><span class="stat-label">🏆 Деңгээл</span><span class="stat-value">${level} — ${getLevelTitle(level)}</span></div>
+                <div class="stat-row"><span class="stat-label">❓ Жалпы суроолор</span><span class="stat-value">${totalQ}</span></div>
+                <div class="stat-row"><span class="stat-label">🎯 Жалпы тактык</span><span class="stat-value">${accuracy}%</span></div>
+            </div>
+            <div class="stat-card">
+                <div style="font-weight:800; margin-bottom:8px; color:#ffd966;">📋 Оюндар боюнча талдоо</div>
+                ${gameRows}
+            </div>
+            <button class="admin-btn danger" id="resetProgressBtn">🗑️ Упайларды нөлгө түшүрүү</button>
+            <div class="small-note">Бул бардык жылдыздарды, деңгээлди жана статистиканы тазалайт</div>
+        `;
+        document.getElementById('resetProgressBtn').addEventListener('click', () => {
+            if (confirm('Чын эле бардык упайларды нөлгө түшүрөсүзбү?')) {
+                stars = 0; level = 1;
+                Object.keys(gameBestStars).forEach(k => delete gameBestStars[k]);
+                Object.keys(gameStats).forEach(k => delete gameStats[k]);
+                saveStars(); saveBest(); saveStats();
+                updateLevelAndUI();
+                renderAdminStats();
+                renderHub();
+            }
+        });
+    }
+
+    function renderAdminAddQ() {
+        const el = document.getElementById('adminAddQ');
+        let listHtml = '';
+        (settings.customQuestions || []).forEach((cq, i) => {
+            listHtml += `
+                <div class="custom-q-item">
+                    <div class="q-text">${cq.q}</div>
+                    <div class="q-meta">
+                        <span>Жооп: ${cq.a}</span>
+                        <button class="q-del" data-idx="${i}">Өчүрүү</button>
+                    </div>
+                </div>
+            `;
+        });
+        el.innerHTML = `
+            <p style="font-size:0.85rem; color:#b8b8e0; margin-bottom:8px;">Өзүңүздүн маселеңизди жазып, оюнга кошуңуз (№10 оюнда пайда болот)</p>
+            <input type="text" class="admin-input" id="cqQuestion" placeholder="Маселе тексти (кыргызча)...">
+            <input type="number" class="admin-input" id="cqAnswer" placeholder="Туура жооп (сан)...">
+            <input type="number" class="admin-input" id="cqWrong1" placeholder="Ката жооп 1...">
+            <input type="number" class="admin-input" id="cqWrong2" placeholder="Ката жооп 2...">
+            <input type="number" class="admin-input" id="cqWrong3" placeholder="Ката жооп 3...">
+            <button class="admin-btn" id="addCustomQBtn">➕ Маселени кошуу</button>
+            <div style="font-weight:800; margin:12px 0 6px; color:#ffd966;">Кошулган маселелер:</div>
+            <div id="customQList">${listHtml || '<div class="small-note">Азырынча маселе кошулган жок</div>'}</div>
+        `;
+        document.getElementById('addCustomQBtn').addEventListener('click', () => {
+            const q = document.getElementById('cqQuestion').value.trim();
+            const a = parseInt(document.getElementById('cqAnswer').value);
+            const w1 = parseInt(document.getElementById('cqWrong1').value);
+            const w2 = parseInt(document.getElementById('cqWrong2').value);
+            const w3 = parseInt(document.getElementById('cqWrong3').value);
+            if (!q || isNaN(a)) { alert('Маселе жана жоопту толтуруңуз!'); return; }
+            settings.customQuestions.push({ q, a, wrong: [w1, w2, w3].filter(x => !isNaN(x)) });
+            saveSettings();
+            renderAdminAddQ();
+        });
+        el.querySelectorAll('.q-del').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const idx = parseInt(btn.dataset.idx);
+                settings.customQuestions.splice(idx, 1);
+                saveSettings();
+                renderAdminAddQ();
+            });
+        });
+    }
+
+    function renderAdminSettings() {
+        const el = document.getElementById('adminSettings');
+        let gameToggles = '';
+        games.forEach(g => {
+            const checked = settings.enabledGames[g.id] !== false ? 'checked' : '';
+            gameToggles += `
+                <div class="checkbox-row">
+                    <input type="checkbox" id="en_${g.id}" ${checked}>
+                    <label for="en_${g.id}">${g.icon} ${g.title}</label>
+                </div>
+            `;
+        });
+        let multToggles = '';
+        [2,3,4,5,6,7,8,9].forEach(n => {
+            const checked = settings.multTables.includes(n) ? 'checked' : '';
+            multToggles += `
+                <div class="checkbox-row" style="display:inline-flex; width:48%; margin-right:2%;">
+                    <input type="checkbox" id="mt_${n}" ${checked}>
+                    <label for="mt_${n}">×${n}</label>
+                </div>
+            `;
+        });
+        el.innerHTML = `
+            <div style="font-weight:800; margin-bottom:8px; color:#ffd966;">🎮 Оюндарды күйгүзүү/өчүрүү</div>
+            ${gameToggles}
+            <div style="font-weight:800; margin:14px 0 8px; color:#ffd966;">✖️ Көбөйтүү жадыбалы</div>
+            <div style="display:flex; flex-wrap:wrap;">${multToggles}</div>
+            <div style="font-weight:800; margin:14px 0 8px; color:#ffd966;">🎚️ Кыйындык деңгээли</div>
+            <div style="display:flex; gap:8px; margin-bottom:14px;">
+                <button class="admin-btn ${settings.difficulty === 'easy' ? '' : 'orange'}" data-diff="easy" style="flex:1;">Оңой</button>
+                <button class="admin-btn ${settings.difficulty === 'medium' ? '' : 'orange'}" data-diff="medium" style="flex:1;">Орто</button>
+                <button class="admin-btn ${settings.difficulty === 'hard' ? '' : 'orange'}" data-diff="hard" style="flex:1;">Кыйын</button>
+            </div>
+            <div style="font-weight:800; margin:14px 0 8px; color:#ffd966;">🔑 PIN кодду өзгөртүү</div>
+            <input type="number" class="admin-input" id="newPin" placeholder="Жаңы 4 орундуу PIN..." maxlength="4">
+            <button class="admin-btn" id="savePinBtn">PIN сактоо</button>
+            <button class="admin-btn" id="saveSettingsBtn" style="margin-top:10px;">💾 Бардык жөндөөлөрдү сактоо</button>
+        `;
+        el.querySelectorAll('[data-diff]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                settings.difficulty = btn.dataset.diff;
+                saveSettings();
+                renderAdminSettings();
+            });
+        });
+        document.getElementById('savePinBtn').addEventListener('click', () => {
+            const newPin = document.getElementById('newPin').value.trim();
+            if (newPin.length !== 4 || isNaN(parseInt(newPin))) {
+                alert('PIN 4 сандан турушу керек!');
+                return;
+            }
+            settings.pin = newPin;
+            saveSettings();
+            alert('PIN ийгиликтүү өзгөртүлдү!');
+            document.getElementById('newPin').value = '';
+        });
+        document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+            games.forEach(g => {
+                const cb = document.getElementById('en_' + g.id);
+                if (cb) settings.enabledGames[g.id] = cb.checked;
+            });
+            settings.multTables = [];
+            [2,3,4,5,6,7,8,9].forEach(n => {
+                const cb = document.getElementById('mt_' + n);
+                if (cb && cb.checked) settings.multTables.push(n);
+            });
+            if (settings.multTables.length === 0) settings.multTables = [2,3,4,5,6,7,8,9];
+            saveSettings();
+            renderHub();
+            alert('Жөндөөлөр сакталды!');
+        });
+    }
+
+    // ---------- INIT ----------
+    loadState();
+    document.body.addEventListener('click', () => {
+        if (!audioCtx) initAudio();
+    }, { once: true });
+</script>
+</body>
+</html>
