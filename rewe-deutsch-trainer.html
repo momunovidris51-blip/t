@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1440">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>REWE Deutsch Trainer</title>
+<link rel="manifest" href='data:application/manifest+json,{"name":"REWE Deutsch Trainer","short_name":"Deutsch","display":"standalone","background_color":"%23f4f7fb","theme_color":"%230f1440"}'>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#f4f7fb;color:#172033;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;touch-action:manipulation;transition:transform .15s,opacity .2s}
+button:active{transform:scale(.95)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #22d3ee;outline-offset:2px}
+[hidden]{display:none!important}
+#app{height:100vh;height:100dvh;max-width:520px;margin:0 auto;position:relative;overflow:hidden}
+.view{height:100%;overflow-y:auto;overflow-x:hidden;padding-bottom:calc(92px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+.hero{background:linear-gradient(170deg,#0b1030 0%,#1e1b6b 55%,#4338ca 82%,#f4f7fb 100%);color:#fff;padding:calc(16px + env(safe-area-inset-top)) 18px 54px;text-align:center}
+.hero h1{font-size:1.45rem;line-height:1.25;margin-top:4px;text-wrap:balance}
+.hero p{opacity:.8;font-size:.9rem;margin-top:4px}
+.glass{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:20px}
+.stats{display:flex;gap:8px;margin:14px 0}
+.stats div{flex:1;padding:10px 4px;font-size:.72rem}
+.stats b{display:block;font-size:1.2rem}
+.cta{width:100%;padding:15px;border-radius:18px;font-weight:700;color:#fff;background:linear-gradient(100deg,#06b6d4,#6366f1,#a855f7);box-shadow:0 10px 26px rgba(99,102,241,.45)}
+.card{background:#fff;border-radius:20px;box-shadow:0 8px 24px rgba(30,41,90,.08);padding:16px;margin:0 14px 12px}
+#app h2{font-size:1.05rem;margin:4px 18px 10px}
+.muted{color:#66708a;font-size:.85rem}
+/* path */
+#path{position:relative;margin:0 0 20px}
+#path svg{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;transform:translateX(-50%);width:130px;text-align:center;font-size:.78rem;font-weight:700}
+.node button{position:relative;width:72px;height:72px;border-radius:50%;font-size:1.6rem;background:#fff;box-shadow:0 7px 0 #cdd5e6,0 12px 20px rgba(30,41,90,.14);margin-bottom:10px}
+.node.done button{background:linear-gradient(145deg,#34d399,#059669);box-shadow:0 7px 0 #047857}
+.node.active button{background:linear-gradient(145deg,#818cf8,#4f46e5);box-shadow:0 7px 0 #3730a3}
+.node.active button::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:3px solid #6366f1;animation:pulse 1.6s infinite}
+.node.locked button{filter:grayscale(1);opacity:.6}
+.badge{position:absolute;right:-4px;top:-4px;width:26px;height:26px;border-radius:50%;background:#fff;font-size:.8rem;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.2);color:#059669}
+@keyframes pulse{0%{transform:scale(.92);opacity:1}100%{transform:scale(1.25);opacity:0}}
+/* nav */
+nav{position:absolute;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;background:rgba(255,255,255,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:24px;box-shadow:0 10px 30px rgba(30,41,90,.18);padding:6px;z-index:5}
+nav button{flex:1;padding:8px 2px;border-radius:18px;font-size:.72rem;font-weight:700;color:#66708a}
+nav button span{display:block;font-size:1.3rem}
+nav button.on{background:#eef0ff;color:#4338ca}
+/* sheets */
+.overlay{position:absolute;inset:0;z-index:20;background:rgba(10,14,40,.55);display:flex;align-items:flex-end}
+.sheet{width:100%;max-height:92%;overflow-y:auto;background:#f4f7fb;border-radius:28px 28px 0 0;padding:16px 0 calc(18px + env(safe-area-inset-bottom));animation:up .3s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.row{display:flex;gap:10px;align-items:flex-start}
+.row>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.de{font-weight:700;line-height:1.35}
+.pr{color:#6d28d9;font-size:.84rem;margin-top:2px}
+.ky{color:#66708a;font-size:.84rem}
+.say{flex:none;width:44px;height:44px;border-radius:14px;background:#eef0ff;font-size:1.1rem}
+.ans{margin-top:10px;padding:10px;border-radius:14px;background:#ecfdf5}
+.chip{display:inline-block;padding:9px 13px;border-radius:12px;background:#eef0ff;font-size:.82rem;font-weight:700;margin:8px 6px 0 0}
+.warn{display:inline-block;background:#fff4d6;color:#8a5a00;border-radius:8px;padding:3px 8px;font-size:.75rem;margin-top:8px}
+.field{width:100%;padding:12px 14px;border-radius:14px;border:1px solid #d5dced;background:#fff;margin:6px 0 10px;font-size:16px}
+.bar{height:10px;border-radius:9px;background:#e4e9f5;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#6366f1);transition:width .5s}
+label.check{display:flex;gap:10px;align-items:center;padding:9px 0;font-size:.9rem}
+label.check input{width:22px;height:22px;flex:none;accent-color:#4f46e5}
+/* robot */
+.robot{display:block;margin:0 auto;overflow:visible;--glow:#22d3ee}
+.robot .all{animation:float 3.6s ease-in-out infinite;transform-origin:120px 150px}
+.robot .head{animation:nod 5s ease-in-out infinite;transform-origin:120px 150px;transition:transform .4s}
+.robot .eyes{transform-origin:120px 104px;animation:blink 4.2s infinite;filter:drop-shadow(0 0 6px var(--glow))}
+.robot .aura{opacity:0;transform-origin:120px 110px}
+.robot .happy,.robot .think,.robot .wave{display:none}
+.robot .glow{fill:var(--glow);stroke:var(--glow)}
+@keyframes float{50%{transform:translateY(-8px)}}
+@keyframes nod{0%,70%,100%{transform:rotate(0)}78%{transform:translateY(4px)}86%{transform:translateY(0)}}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+.listening .robot .all{animation:none;transform:scale(1.08) translateY(6px);transition:transform .4s}
+.listening .robot .aura{opacity:1;animation:pulse 1.4s ease-out infinite}
+.thinking .robot .head{animation:none;transform:rotate(-9deg)}
+.thinking .robot .eyes{display:none}
+.thinking .robot .think{display:block}
+.thinking .robot .think circle{animation:spin 1s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+.speaking .robot .mouth{display:none}
+.speaking .robot .wave{display:block}
+.speaking .robot .wave rect{animation:talk .42s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+.speaking .robot .wave rect:nth-child(2n){animation-delay:.14s}
+.speaking .robot .wave rect:nth-child(3n){animation-delay:.27s}
+@keyframes talk{from{transform:scaleY(.2)}to{transform:scaleY(1.25)}}
+.happy-state .robot{--glow:#4ade80;filter:drop-shadow(0 0 22px rgba(250,204,21,.65))}
+.happy-state .robot .eyes,.happy-state .robot .mouth{display:none}
+.happy-state .robot .happy{display:block}
+/* call */
+#call{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;color:#fff;background:radial-gradient(circle at 50% 35%,#312e81,#0b1030 70%);padding:calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.pip{width:82px;height:112px;border-radius:16px;overflow:hidden;display:grid;place-items:center;text-align:center;font-size:.68rem;flex:none;position:relative}
+.pip video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.modes{display:flex;padding:4px;margin:8px 0}
+.modes button{flex:1;padding:9px;border-radius:15px;font-size:.82rem;font-weight:700}
+.modes button.on{background:#fff;color:#312e81}
+.stage{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px}
+.stage .robot{width:min(78vw,300px,34dvh)}
+#status{font-size:.85rem;opacity:.85;text-align:center}
+#caption{width:100%;max-height:22dvh;overflow-y:auto;padding:11px 14px;font-size:.92rem;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;flex:none}
+.input{display:flex;gap:8px;margin:8px 0}
+.input input{flex:1;min-width:0;border-radius:16px;padding:12px 14px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:16px}
+.input input::placeholder{color:#c7cbe8}
+.controls{display:flex;justify-content:space-around}
+.controls button{width:58px;height:58px;border-radius:50%;font-size:1.4rem;background:rgba(255,255,255,.14)}
+.controls button.on{background:#fff}
+.controls .end{background:#ef4444}
+.controls button.rec{background:#06b6d4;animation:ring 1.2s infinite}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(34,211,238,.7)}100%{box-shadow:0 0 0 18px transparent}}
+#drawer{position:absolute;left:0;right:0;bottom:0;height:70%;z-index:2;background:#f4f7fb;color:#172033;border-radius:26px 26px 0 0;display:flex;flex-direction:column;padding:14px 12px calc(12px + env(safe-area-inset-bottom));animation:up .3s}
+#log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:88%;padding:10px 13px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9rem;background:#fff}
+.msg.me{align-self:flex-end;background:#4f46e5;color:#fff}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <main class="view" id="view-home">
+    <header class="hero">
+      <div id="heroBot"></div>
+      <h1>Салам, Идрис! 👋</h1>
+      <p>REWE маегине даярданабыз · Немис тили A1</p>
+      <div class="stats">
+        <div class="glass"><b id="sDays">–</b><span>күн калды</span></div>
+        <div class="glass"><b id="sSteps">0/8</b><span>кадам</span></div>
+        <div class="glass"><b id="sXp">0</b><span>упай</span></div>
+      </div>
+      <button class="cta" data-act="call">📹 Видео чалуу</button>
+    </header>
+    <h2>Окуу жолу</h2>
+    <div id="path"></div>
+  </main>
+
+  <main class="view" id="view-progress" hidden style="padding-top:calc(18px + env(safe-area-inset-top))">
+    <h2>Прогресс</h2>
+    <div class="card"><b id="pText"></b><div class="bar"><i id="pBar"></i></div><div id="pSteps" style="margin-top:8px"></div></div>
+    <h2>30-декабрдагы маекке даярдык</h2>
+    <div class="card" id="checklist"></div>
+    <h2>Түшүнбөй калсаң, ушуну айт</h2>
+    <div id="rescue"></div>
+  </main>
+
+  <main class="view" id="view-profile" hidden style="padding-top:calc(18px + env(safe-area-inset-top))">
+    <h2>Профиль</h2>
+    <div class="card">
+      <b>Идрис Момунов</b>
+      <p class="muted">19 жашта · Ош мамлекеттик университети, информатика жана экономика, 2-курс<br>Тажрыйба: «Акниет» супермаркетинде кассир, официант, суу фильтрлерин сатуучу<br>Максат: REWE</p>
+    </div>
+    <div class="card">
+      <b>Жөндөөлөр</b>
+      <p class="muted" style="margin:6px 0">Жасалма интеллект менен эркин сүйлөшүү үчүн Gemini API ачкычы керек.</p>
+      <button class="chip" data-act="settings">🔑 API ачкычы жана модель</button>
+      <label class="check"><input type="checkbox" id="unlock"> Бардык кадамдарды ачуу</label>
+      <label class="muted" for="rate">Үндүн ылдамдыгы</label>
+      <input type="range" id="rate" min="0.6" max="1.1" step="0.05" style="width:100%">
+      <button class="chip" data-act="reset">↺ Прогрессти өчүрүү</button>
+    </div>
+  </main>
+
+  <nav>
+    <button class="on" data-tab="home"><span>🏠</span>Башкы бет</button>
+    <button data-tab="progress"><span>📊</span>Прогресс</button>
+    <button data-tab="profile"><span>👤</span>Профиль</button>
+  </nav>
+
+  <div class="overlay" id="lesson" hidden><div class="sheet" id="lessonBody"></div></div>
+
+  <section id="call" hidden aria-label="Видео чалуу">
+    <div class="top">
+      <div class="glass" style="padding:9px 13px"><b>Frau Robo · HR</b><div style="font-size:.8rem">🔴 <span id="timer">00:00</span></div></div>
+      <div class="pip glass"><span id="camMsg">Камера күтүлүүдө…</span><video id="cam" autoplay playsinline muted></video></div>
+    </div>
+    <div class="modes glass">
+      <button class="on" data-mode="interview">Маектешүү</button>
+      <button data-mode="free">Эркин баарлашуу</button>
+    </div>
+    <div class="stage" id="stage"><div id="callBot" style="width:100%"></div><div id="status" aria-live="polite"></div></div>
+    <div id="caption" class="glass"></div>
+    <form class="input" id="form">
+      <input id="text" placeholder="Немисче, кыргызча же орусча жаз…" autocomplete="off">
+      <button class="cta" style="width:52px;padding:0" aria-label="Жөнөтүү">➤</button>
+    </form>
+    <div class="controls">
+      <button id="micBtn" aria-label="Микрофон">🎤</button>
+      <button id="handsBtn" aria-label="Колсуз режим" title="Колсуз режим">🔁</button>
+      <button class="end" data-act="end" aria-label="Чалууну бүтүрүү">📞</button>
+      <button data-act="drawer" aria-label="Жазышуу">💬</button>
+      <button data-act="replay" aria-label="Кайра угуу">🔊</button>
+    </div>
+    <div id="drawer" hidden>
+      <button class="chip" data-act="drawer" style="align-self:flex-end;margin:0 0 8px">✕ Жабуу</button>
+      <div id="log"></div>
+    </div>
+  </section>
+
+  <div class="overlay" id="settings" hidden style="z-index:40">
+    <div class="sheet"><div class="card">
+      <b>Gemini жөндөөлөрү</b>
+      <p class="muted" style="margin:6px 0">Ачкычты <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:#4338ca;text-decoration:underline">Google AI Studio</a> сайтынан аласың. Ал ушул телефондун браузеринде гана сакталат. Башка бирөөнүн телефонуна жазба.</p>
+      <input class="field" id="key" type="password" placeholder="API ачкычы" autocomplete="off">
+      <label class="muted" for="model">Модель</label>
+      <select class="field" id="model">
+        <option value="gemini-3.8-flash">gemini-3.8-flash (сунушталат)</option>
+        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (жеңил)</option>
+        <option value="gemini-2.5-flash">gemini-2.5-flash (эски)</option>
+      </select>
+      <button class="cta" data-act="save">Сактоо</button>
+      <button class="chip" data-act="delkey">Ачкычты өчүрүү</button>
+      <button class="chip" data-act="close">Жабуу</button>
+    </div></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+
+/* ---------- data: [step, question, pron, kyrgyz, answer, pron, kyrgyz, needsCheck] ---------- */
+const QA = [
+[0,"Wie heißen Sie?","Ви хайсэн зи?","Атыңыз ким?","Ich heiße Idris Momunov.","Ихь хайсэ Идрис Момунов.","Менин атым Идрис Момунов."],
+[0,"Wie geht es Ihnen?","Ви гейт эс иинэн?","Кандайсыз?","Danke, mir geht es gut. Und Ihnen?","Данкэ, миа гейт эс гуут. Унт иинэн?","Рахмат, жакшы. Өзүңүзчү?"],
+[1,"Wie alt sind Sie?","Ви альт зинт зи?","Жашыңыз канчада?","Ich bin neunzehn Jahre alt.","Ихь бин нойнцейн яарэ альт.","Мен он тогуз жаштамын."],
+[1,"Können Sie sich kurz vorstellen?","Кёнэн зи зихь курц фооа-штэлэн?","Өзүңүздү кыскача тааныштыра аласызбы?","Ich heiße Idris. Ich komme aus Kirgisistan und bin Student.","Ихь хайсэ Идрис. Ихь комэ аус Киргизистан унт бин штудэнт.","Менин атым Идрис. Мен Кыргызстанданмын, студентмин."],
+[2,"Was studieren Sie?","Вас штудиирэн зи?","Эмне боюнча окуйсуз?","Ich studiere Informatik und Wirtschaft an der Universität in Osch. Ich bin im zweiten Studienjahr.","Ихь штудиирэ информатиик унт виртшафт ан деа универзитэет ин Ош. Ихь бин им цвайтэн штуудиэн-яа.","Мен Оштогу университетте информатика жана экономика боюнча окуйм. Экинчи курстамын."],
+[3,"Was machen Sie zurzeit?","Вас махэн зи цуацайт?","Азыр эмне кылып жатасыз?","Zurzeit studiere ich und lerne Deutsch.","Цуацайт штудиирэ ихь унт лэрнэ дойч.","Азыр окуп жатам жана немис тилин үйрөнүп жатам."],
+[3,"Haben Sie Berufserfahrung?","Хаабэн зи бэруфс-эафаарунг?","Иш тажрыйбаңыз барбы?","Ja. Ich habe als Kassierer im Supermarkt Akniet gearbeitet.","Яа. Ихь хаабэ альс касиирэр им зуупамаркт Акниет гэ-арбайтэт.","Ооба. «Акниет» супермаркетинде кассир болуп иштегем."],
+[3,"Haben Sie noch andere Erfahrungen?","Хаабэн зи нох андэрэ эафаарунгэн?","Дагы башка тажрыйбаңыз барбы?","Ja, ich habe als Kellner gearbeitet und Wasserfilter verkauft. Ich arbeite gern mit Kunden.","Яа, ихь хаабэ альс кэлнэр гэ-арбайтэт унт васафильта феакауфт. Ихь арбайтэ гэрн мит кундэн.","Ооба, официант болуп иштеп, суу фильтрлерин саткам. Кардарлар менен иштегенди жакшы көрөм."],
+[4,"Welche Sprachen sprechen Sie?","Вэльхэ шпраахэн шпрэхэн зи?","Кайсы тилдерде сүйлөйсүз?","Ich spreche Kirgisisch, Russisch und ein bisschen Deutsch.","Ихь шпрэхэ киргиизиш, русиш унт айн бисхэн дойч.","Мен кыргызча, орусча жана бир аз немисче сүйлөйм.",1],
+[5,"Wie lange lernen Sie schon Deutsch?","Ви лангэ лэрнэн зи шон дойч?","Немис тилин качантан бери үйрөнөсүз?","Ich lerne seit sechs Monaten Deutsch.","Ихь лэрнэ зайт зэкс моонатэн дойч.","Мен алты айдан бери немисче үйрөнөм.",1],
+[5,"Warum lernen Sie Deutsch?","Варум лэрнэн зи дойч?","Эмне үчүн немисче үйрөнөсүз?","Ich möchte in Deutschland arbeiten.","Ихь мёхьтэ ин дойчлант арбайтэн.","Мен Германияда иштегим келет.",1],
+[5,"Machen Sie einen Deutschkurs?","Махэн зи айнэн дойч-курс?","Немис тили курсуна барасызбы?","Ja, ich mache einen A1-Kurs.","Яа, ихь махэ айнэн аа-айнс курс.","Ооба, мен A1 курсунда окуйм.",1],
+[6,"Wie gut sprechen Sie Deutsch?","Ви гуут шпрэхэн зи дойч?","Немисчеңиз кандай?","Ich spreche ein bisschen Deutsch. Mein Niveau ist A1.","Ихь шпрэхэ айн бисхэн дойч. Майн нивоо ист аа-айнс.","Бир аз немисче сүйлөйм. Деңгээлим A1."],
+[6,"Haben Sie schon ein A1-Zertifikat?","Хаабэн зи шон айн аа-айнс цэртификаат?","A1 сертификатыңыз барбы?","Noch nicht. Ich lerne jeden Tag.","Нох нихьт. Ихь лэрнэ йейдэн таак.","Азырынча жок. Мен күн сайын окуйм.",1],
+[6,"Waren Sie schon einmal in Deutschland?","Ваарэн зи шон айнмаль ин дойчлант?","Германияда болгонсузбу?","Nein, noch nicht. Aber ich möchte gern nach Deutschland kommen.","Найн, нох нихьт. Аабэр ихь мёхьтэ гэрн наах дойчлант комэн.","Жок, азырынча болгон эмесмин. Бирок Германияга баргым келет.",1],
+[7,"Warum möchten Sie bei uns arbeiten?","Варум мёхьтэн зи бай унс арбайтэн?","Эмне үчүн бизде иштегиңиз келет?","Ich arbeite gern mit Menschen und ich habe Erfahrung an der Kasse.","Ихь арбайтэ гэрн мит мэншэн унт ихь хаабэ эафаарунг ан деа касэ.","Адамдар менен иштегенди жакшы көрөм жана кассада тажрыйбам бар."],
+[7,"Warum REWE?","Варум Рэвэ?","Эмне үчүн REWE?","REWE ist ein bekannter Supermarkt. Ich möchte im Team arbeiten und viel lernen.","Рэвэ ист айн бэкантэр зуупамаркт. Ихь мёхьтэ им тиим арбайтэн унт фиил лэрнэн.","REWE белгилүү супермаркет. Командада иштеп, көп нерсе үйрөнгүм келет."],
+[7,"Was machen Sie jeden Tag?","Вас махэн зи йейдэн таак?","Күн сайын эмне кыласыз?","Ich gehe zur Universität und am Abend lerne ich Deutsch.","Ихь гейэ цуа универзитэет унт ам аабэнт лэрнэ ихь дойч.","Университетке барам, кечинде немисче окуйм.",1],
+[7,"Was sind Ihre Pläne für die Zukunft?","Вас зинт иирэ плэнэ фюа ди цуукунфт?","Келечектеги пландарыңыз кандай?","Ich möchte besser Deutsch sprechen und bei REWE arbeiten.","Ихь мёхьтэ бэсэр дойч шпрэхэн унт бай Рэвэ арбайтэн.","Немисчемди жакшыртып, REWEде иштегим келет."],
+[7,"Können wir Sie anrufen?","Кёнэн виа зи анруфэн?","Сизге телефон чалсак болобу?","Ja, gern. Meine Telefonnummer steht in meinem Lebenslauf.","Яа, гэрн. Майнэ тэлэфоон-нумэр штейт ин майнэм лейбэнслауф.","Ооба, албетте. Телефон номерим резюмемде жазылган.",1]
+].map((r, i) => ({ i, step:r[0], q:r[1], qp:r[2], qk:r[3], a:r[4], ap:r[5], ak:r[6], check:!!r[7] }));
+const STEPS = [["👋","Hallo!"],["🙂","Über mich"],["🎓","Studium"],["💼","Arbeit & Erfahrung"],["🗣️","Sprachen"],["📘","Deutsch A1"],["✈️","Niveau & Reise"],["🛒","REWE & Zukunft"]];
+const RESCUE = [["Können Sie das bitte wiederholen?","Кёнэн зи дас битэ виидэхоолэн?","Кайталап бере аласызбы?"],["Bitte sprechen Sie langsam.","Битэ шпрэхэн зи лангзаам.","Сураныч, жайыраак сүйлөңүз."],["Ich verstehe nicht.","Ихь феаштейэ нихьт.","Түшүнгөн жокмун."],["Einen Moment, bitte.","Айнэн момэнт, битэ.","Бир аз күтө туруңуз."],["Vielen Dank für das Gespräch.","Фиилэн данк фюа дас гэшпрэхь.","Маек үчүн чоң рахмат."]];
+const CHECKS = ["20 суроонун жообун үн чыгарып 3 жолу кайталадым","Боолголонгон жоопторду өзүмө тууралап чыктым","Роботтон толук маек өттүм","Резюмемди (Lebenslauf) даярдадым","Маектин убактысын Германия жана Кыргызстан убактысы боюнча тактадым","Камера, микрофон жана интернетти текшердим","Таза кийим жана тынч бөлмө даярдадым","REWEге берүүчү 1–2 суроо жаздым"];
+
+let done = store.get('done', []), xp = store.get('xp', 0), edits = store.get('edits', {}), rate = store.get('rate', 0.85);
+const qa = i => ({ ...QA[i], ...(edits[i] || {}) });
+
+/* ---------- robot ---------- */
+function robot(id, size) {
+  const bars = [0,1,2,3,4,5,6].map(i => `<rect x="${92+i*8.5}" y="128" width="5" height="18" rx="2.5"/>`).join('');
+  return `<svg class="robot" viewBox="0 0 240 240" width="${size}" role="img" aria-label="Робот жардамчы">
+  <defs><linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#c7d2fe"/><stop offset="1" stop-color="#6d72c9"/></linearGradient>
+  <radialGradient id="${id}f" cx=".5" cy=".3" r=".9"><stop offset="0" stop-color="#233067"/><stop offset="1" stop-color="#060a1f"/></radialGradient></defs>
+  <circle class="aura" cx="120" cy="110" r="100" fill="none" stroke="#22d3ee" stroke-width="5"/>
+  <g class="all">
+   <path d="M66 232c2-46 24-66 54-66s52 20 54 66z" fill="url(#${id}s)"/><circle class="glow" cx="120" cy="201" r="9"/>
+   <g class="head">
+    <path d="M120 46V24" stroke="#a5b4fc" stroke-width="6"/><circle class="glow" cx="120" cy="21" r="8"/>
+    <rect x="34" y="88" width="20" height="46" rx="10" fill="#6366f1"/><rect x="186" y="88" width="20" height="46" rx="10" fill="#6366f1"/>
+    <rect x="46" y="42" width="148" height="130" rx="56" fill="url(#${id}s)"/>
+    <rect x="62" y="64" width="116" height="92" rx="36" fill="url(#${id}f)"/>
+    <path d="M70 62q45-24 92-4" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".75"/>
+    <g class="eyes glow"><rect x="82" y="90" width="22" height="28" rx="11"/><rect x="136" y="90" width="22" height="28" rx="11"/></g>
+    <g class="happy glow" fill="none" style="fill:none" stroke-width="7" stroke-linecap="round"><path d="M80 109q13-22 26 0M134 109q13-22 26 0M97 130q23 24 46 0"/></g>
+    <g class="think" fill="none" stroke="#22d3ee" stroke-width="5" stroke-dasharray="34 18"><circle cx="93" cy="104" r="12"/><circle cx="147" cy="104" r="12"/></g>
+    <path class="mouth glow" d="M104 135q16 11 32 0" style="fill:none" stroke-width="6" stroke-linecap="round"/>
+    <g class="wave glow">${bars}</g>
+   </g>
+  </g></svg>`;
+}
+$('#heroBot').innerHTML = robot('h', 132);
+$('#callBot').innerHTML = robot('c', 280);
+$('#callBot svg').removeAttribute('width');
+
+let happyTimer;
+function mood(m) {
+  const s = $('#stage');
+  s.classList.remove('listening','thinking','speaking','happy-state');
+  if (m) s.classList.add(m);
+}
+function cheer(where) { clearTimeout(happyTimer); where.classList.add('happy-state'); happyTimer = setTimeout(() => where.classList.remove('happy-state'), 3000); }
+
+/* ---------- speech ---------- */
+const synth = window.speechSynthesis;
+const germanOnly = t => t.replace(/\([^)]*\)/g, ' ').replace(/[\u0400-\u04FF][\u0400-\u04FF\s,.!?:;«»—–-]*/g, ' ').replace(/[*_#`]/g, '').replace(/\s+/g, ' ').trim();
+let speakToken = 0;
+function speak(text, onEnd) {
+  const token = ++speakToken, t = germanOnly(text);
+  const finish = () => { if (token === speakToken) { speakToken++; onEnd && onEnd(); } };
+  if (!synth || !t) return finish();
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(t);
+  u.lang = 'de-DE'; u.rate = rate;
+  const v = synth.getVoices().find(v => v.lang.replace('_','-').startsWith('de'));
+  if (v) u.voice = v;
+  u.onend = u.onerror = finish;
+  synth.speak(u);
+  setTimeout(finish, 4000 + t.length * 130); // some phones never fire onend
+}
+const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+/* ---------- home, lessons ---------- */
+const current = () => { const n = STEPS.findIndex((_, i) => !done.includes(i)); return n < 0 ? -1 : n; };
+function render() {
+  const cur = current(), all = store.get('unlock', false);
+  const interview = new Date(2026, 11, 30), today = new Date(); today.setHours(0,0,0,0);
+  const days = Math.round((interview - today) / 864e5);
+  $('#sDays').textContent = days >= 0 ? days : '✓';
+  $('#sSteps').textContent = done.length + '/8';
+  $('#sXp').textContent = xp;
+  const path = $('#path'), W = path.clientWidth || Math.min(innerWidth, 520), gap = 132;
+  const pts = STEPS.map((_, i) => [W * [.28,.5,.72,.5][i % 4], 40 + i * gap]);
+  path.style.height = (gap * 8) + 'px';
+  const d = pts.map((p, i) => i ? `C${pts[i-1][0]} ${p[1]-gap/2} ${p[0]} ${p[1]-gap/2} ${p[0]} ${p[1]}` : `M${p[0]} ${p[1]}`).join(' ');
+  path.innerHTML = `<svg aria-hidden="true"><path d="${d}" fill="none" stroke="#c9d1ea" stroke-width="9" stroke-linecap="round" stroke-dasharray="2 18"/></svg>`;
+  STEPS.forEach(([icon, name], i) => {
+    const isDone = done.includes(i), locked = !isDone && i !== cur && !all;
+    const n = el('div', 'node ' + (isDone ? 'done' : i === cur ? 'active' : locked ? 'locked' : ''));
+    n.style.left = pts[i][0] + 'px'; n.style.top = (pts[i][1] - 36) + 'px';
+    const b = el('button', '', icon); b.dataset.step = i; b.setAttribute('aria-label', name); b.disabled = locked;
+    if (isDone || locked) b.append(el('span', 'badge', isDone ? '✔' : '🔒'));
+    n.append(b, el('div', '', `${i+1}. ${name}`)); path.append(n);
+  });
+  $('#pText').textContent = `${done.length} / 8 кадам бүттү · ${xp} упай`;
+  $('#pBar').style.width = (done.length / 8 * 100) + '%';
+  $('#pSteps').replaceChildren(...STEPS.map(([ic, n], i) => el('div', 'muted', `${done.includes(i) ? '✅' : '⬜'} ${ic} ${n}`)));
+}
+function line(de, pr, ky) {
+  const row = el('div', 'row'), box = el('div'), b = el('button', 'say', '🔊');
+  box.append(el('div', 'de', de), el('div', 'pr', pr), el('div', 'ky', ky));
+  b.setAttribute('aria-label', 'Угуу'); b.onclick = () => speak(de);
+  row.append(box, b); return row;
+}
+const words = s => s.toLowerCase().replace(/ß/g,'ss').replace(/[^a-zäöü0-9 ]/g,' ').split(/\s+/).filter(Boolean);
+function practise(target, out, card) {
+  if (!Rec) { out.textContent = 'Бул браузер үндү тааный албайт. Chrome колдонуп көр.'; return; }
+  synth && synth.cancel();
+  const r = new Rec(); r.lang = 'de-DE';
+  out.textContent = '🎙️ Угуп жатам, сүйлө…';
+  r.onresult = e => {
+    const said = e.results[0][0].transcript, heard = new Set(words(said)), want = words(target);
+    const score = Math.round(want.filter(w => heard.has(w)).length / want.length * 100);
+    out.textContent = `Уктум: «${said}» · ${score}% ${score >= 70 ? '— Sehr gut! 🎉' : '— дагы бир жолу'}`;
+    if (score >= 70) { xp += 5; store.set('xp', xp); render(); card.style.boxShadow = '0 0 0 3px #4ade80'; }
+  };
+  r.onerror = () => out.textContent = 'Үн угулган жок. Микрофонго уруксат берип, кайра бас.';
+  try { r.start(); } catch {}
+}
+function openLesson(s) {
+  const body = $('#lessonBody'); body.replaceChildren();
+  const head = el('div'); head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding-right:14px';
+  const x = el('button', 'chip', '✕'); x.setAttribute('aria-label','Жабуу'); x.onclick = () => $('#lesson').hidden = true;
+  head.append(el('h2', '', `${s+1}. ${STEPS[s][1]}`), x); body.append(head);
+  QA.filter(q => q.step === s).forEach(base => {
+    const q = qa(base.i), card = el('div', 'card'), ans = el('div', 'ans'), out = el('div', 'muted');
+    card.append(el('div', 'muted', `Суроо ${q.i+1}`), line(q.q, q.qp, q.qk));
+    ans.append(line(q.a, q.ap, q.ak)); card.append(ans);
+    if (q.check && !edits[q.i]) card.append(el('div', 'warn', '⚠️ Болжолдуу жооп: чын экенин текшер'));
+    const mic = el('button', 'chip', '🎤 Айтып көрүү'), ed = el('button', 'chip', '✏️ Өзгөртүү');
+    mic.onclick = () => practise(q.a, out, card);
+    ed.onclick = () => editor(q, card, s);
+    card.append(el('br'), mic, ed, out); body.append(card);
+  });
+  const ok = el('button', 'cta', done.includes(s) ? '✔ Бул кадам бүттү' : 'Кадамды бүтүрдүм (+20)');
+  ok.style.cssText = 'display:block;width:calc(100% - 28px);margin:0 14px';
+  ok.onclick = () => { if (!done.includes(s)) { done.push(s); xp += 20; store.set('done', done); store.set('xp', xp); cheer($('#heroBot')); } $('#lesson').hidden = true; render(); };
+  body.append(ok); $('#lesson').hidden = false; body.scrollTop = 0;
+}
+function editor(q, card, s) {
+  card.replaceChildren(el('b', '', q.q));
+  const f = [['a','Жооп (немисче)'],['ap','Окулушу'],['ak','Кыргызча']].map(([k, label]) => {
+    const t = el('textarea', 'field'); t.value = q[k]; t.rows = 2; t.dataset.k = k;
+    card.append(el('div', 'muted', label), t); return t;
+  });
+  const save = el('button', 'chip', 'Сактоо'), back = el('button', 'chip', 'Баштапкысы');
+  save.onclick = () => { edits[q.i] = Object.fromEntries(f.map(t => [t.dataset.k, t.value.trim() || q[t.dataset.k]])); store.set('edits', edits); openLesson(s); };
+  back.onclick = () => { delete edits[q.i]; store.set('edits', edits); openLesson(s); };
+  card.append(save, back);
+}
+
+/* ---------- video call ---------- */
+let inCall = false, mode = 'interview', history = [], stream = null, clock = null, rec = null, hands = false, busy = false, lastReply = '', qIndex = 0, abort = null, session = 0, speaking = false;
+const status = t => $('#status').textContent = t;
+function show(role, text) {
+  $('#log').append(el('div', 'msg' + (role === 'me' ? ' me' : ''), text));
+  $('#log').scrollTop = 1e6;
+  if (role !== 'me') { $('#caption').textContent = text; $('#caption').scrollTop = 0; }
+}
+function say(text, happy) {
+  lastReply = text; show('bot', text); stopRec();
+  speaking = true; mood('speaking'); status('Сүйлөп жатат…');
+  const s = session;
+  speak(text, () => {
+    if (!inCall || s !== session) return;
+    speaking = false; mood(''); status(hands ? '' : '🎤 басып жооп бер же жазып жөнөт');
+    if (happy) cheer($('#stage'));
+    if (hands) setTimeout(listen, happy ? 900 : 300);
+  });
+}
+function stopRec() { if (rec) { rec.onend = rec.onresult = rec.onerror = null; try { rec.abort(); } catch {} rec = null; } $('#micBtn').classList.remove('rec'); }
+function listen() {
+  if (!inCall || busy || speaking || rec) return;
+  if (!Rec) { status('Бул браузер үндү тааныбайт. Жазып жөнөт.'); hands = false; $('#handsBtn').classList.remove('on'); return; }
+  const r = rec = new Rec(); r.lang = 'de-DE'; r.interimResults = true;
+  r.onresult = e => {
+    const res = e.results[e.results.length - 1];
+    status('«' + res[0].transcript + '»');
+    if (res.isFinal) { stopRec(); send(res[0].transcript); }
+  };
+  r.onerror = e => {
+    if (['not-allowed','service-not-allowed','audio-capture','network'].includes(e.error)) { hands = false; $('#handsBtn').classList.remove('on'); status('Микрофон иштеген жок (' + e.error + '). Жазып жөнөт.'); }
+  };
+  r.onend = () => { rec = null; $('#micBtn').classList.remove('rec'); mood(''); if (hands && inCall && !busy && !speaking) setTimeout(listen, 500); };
+  try { r.start(); mood('listening'); $('#micBtn').classList.add('rec'); status('Угуп жатам…'); } catch { rec = null; }
+}
+const system = () => `You are "Frau Robo", a warm, expressive German HR manager and tutor on a video call with Idris Momunov (19, second-year Informatics and Economics student at Osh State University, Kyrgyzstan; worked as a cashier at Akniet supermarket, as a waiter and selling water filters). He is preparing for a job interview at REWE in Germany. His German is A1.
+Current mode: ${mode === 'interview' ? 'INTERVIEW. Act as the REWE interviewer. Ask one question at a time, cover introduction, studies, experience, languages, motivation and availability, and add unexpected follow-up questions based on his answers.' : 'FREE TALK. Chat naturally about any topic he likes and ask follow-up questions.'}
+Rules:
+- Talk naturally and openly; never limit yourself to a script. Answer any question he asks, including grammar and vocabulary questions in Kyrgyz or Russian.
+- Use short A1 German sentences, at most 3 per reply, and end with one question.
+- After EVERY German sentence write its Kyrgyz translation in parentheses (...).
+- Gently correct his German mistakes first: show the correct sentence, with a very short explanation in Kyrgyz. Do not comment on punctuation or capitalisation, because his speech is transcribed by software.
+- Plain text only, no markdown.
+- Do not invent facts about him. If you suggest an answer that needs facts you do not know, say he should adapt it.
+- If his last German message was good, start your reply with [HAPPY].`;
+async function gemini(signal) {
+  const key = store.get('key', ''), chosen = store.get('model', 'gemini-3.8-flash');
+  const models = [...new Set([chosen, 'gemini-3.5-flash-lite'])];
+  let err;
+  for (const m of models) {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+      method: 'POST', signal, headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: system() }] }, contents: history })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) {
+      const content = data.candidates?.[0]?.content;
+      const text = content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('').trim();
+      if (!text) throw new Error('Бош жооп келди. Башкача жазып көр.');
+      return { content, text };
+    }
+    err = new Error(`${res.status}: ${data.error?.message || 'ката'}`);
+    if (![404, 429, 500, 503].includes(res.status)) break;
+  }
+  throw err;
+}
+function offline(answer) { // scripted interview without an API key
+  if (mode === 'free') return say('Bitte speichern Sie zuerst den API-Schlüssel. (Эркин баарлашуу үчүн алгач Профилден API ачкычын сакта.)');
+  let fb = '', happy = false;
+  if (answer !== null && qIndex > 0) {
+    const q = qa((qIndex - 1) % QA.length), heard = new Set(words(answer));
+    const want = words(q.a), score = want.filter(w => heard.has(w)).length / want.length;
+    happy = score >= .6;
+    fb = happy ? 'Sehr gut! (Абдан жакшы!)\n' : `Zum Beispiel: ${q.a} (${q.ak})\n`;
+    if (happy) { xp += 5; store.set('xp', xp); render(); }
+  }
+  const q = qa(qIndex % QA.length); qIndex++;
+  say(`${fb}${q.q} (${q.qk})`, happy);
+}
+async function send(text) {
+  text = text.trim();
+  if (!text || !inCall || busy) return;
+  stopRec(); synth && synth.cancel(); speakToken++; speaking = false;
+  show('me', text);
+  if (!store.get('key', '')) return offline(text);
+  busy = true; mood('thinking'); status('Ойлонуп жатат…');
+  history.push({ role: 'user', parts: [{ text }] });
+  const s = session; abort = new AbortController();
+  const timeout = setTimeout(() => abort.abort(), 40000);
+  try {
+    const r = await gemini(abort.signal);
+    if (s !== session) return;
+    history.push(r.content); busy = false;
+    say(r.text.replace(/\[HAPPY\]/g, '').trim(), r.text.includes('[HAPPY]'));
+  } catch (e) {
+    if (s !== session) return;
+    history.pop(); busy = false; mood(''); hands = false; $('#handsBtn').classList.remove('on');
+    status('Байланыш катасы');
+    $('#caption').textContent = 'Gemini жооп берген жок. Ачкычты жана интернетти текшер.\n' + (e.name === 'AbortError' ? 'Убакыт бүттү.' : e.message);
+    $('#text').value = text;
+  } finally { clearTimeout(timeout); }
+}
+async function startCall() {
+  inCall = true; const s = ++session;
+  history = []; qIndex = 0; busy = false; hands = false; speaking = false;
+  $('#log').replaceChildren(); $('#call').hidden = false; $('#drawer').hidden = true; $('#handsBtn').classList.remove('on');
+  const t0 = Date.now(); $('#timer').textContent = '00:00';
+  clock = setInterval(() => { const n = Math.floor((Date.now() - t0) / 1000); $('#timer').textContent = [n / 60, n % 60].map(x => String(Math.floor(x)).padStart(2, '0')).join(':'); }, 500);
+  const hello = 'Hallo Idris! Schön, Sie zu sehen. (Салам, Идрис! Сизди көргөнүмө кубанычтамын.)\nWie geht es Ihnen? (Кандайсыз?)';
+  // Gemini requires the history to start with a user turn
+  history.push({ role: 'user', parts: [{ text: 'Hallo!' }] }, { role: 'model', parts: [{ text: hello }] });
+  qIndex = 2;
+  say(hello); // called inside the tap, so phones allow the audio
+  $('#camMsg').textContent = 'Камера күтүлүүдө…';
+  try {
+    const media = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+    if (s !== session) return media.getTracks().forEach(t => t.stop());
+    stream = media; $('#cam').srcObject = media; $('#camMsg').textContent = '';
+  } catch { if (s === session) $('#camMsg').textContent = '📷 Камера жок. Чалуу уланат.'; }
+}
+function endCall() {
+  inCall = false; session++; speakToken++; hands = false; busy = false; speaking = false;
+  abort && abort.abort(); clearInterval(clock); stopRec(); synth && synth.cancel();
+  stream && stream.getTracks().forEach(t => t.stop()); stream = null; $('#cam').srcObject = null;
+  $('#call').hidden = true; mood('');
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.step) openLesson(+b.dataset.step);
+  if (b.dataset.tab) {
+    ['home','progress','profile'].forEach(v => $('#view-' + v).hidden = v !== b.dataset.tab);
+    $$('nav button').forEach(x => x.classList.toggle('on', x === b)); render();
+  }
+  if (b.dataset.mode && b.dataset.mode !== mode) {
+    mode = b.dataset.mode;
+    $$('[data-mode]').forEach(x => x.classList.toggle('on', x === b));
+    if (!busy) say(mode === 'free' ? 'Gut, wir sprechen frei. Worüber möchten Sie sprechen? (Макул, эркин сүйлөшөбүз. Эмне жөнүндө сүйлөшкүңүз келет?)' : 'Gut, jetzt beginnt das Interview. Bitte stellen Sie sich vor. (Эми маек башталат. Өзүңүздү тааныштырыңыз.)');
+  }
+  const act = b.dataset.act;
+  if (act === 'call') startCall();
+  if (act === 'end') endCall();
+  if (act === 'drawer') $('#drawer').hidden = !$('#drawer').hidden;
+  if (act === 'replay' && lastReply && !busy) { stopRec(); speaking = true; mood('speaking'); speak(lastReply, () => { speaking = false; mood(''); if (hands) listen(); }); }
+  if (act === 'settings') { $('#key').value = store.get('key', ''); $('#model').value = store.get('model', 'gemini-3.8-flash'); $('#settings').hidden = false; }
+  if (act === 'save') { store.set('key', $('#key').value.trim()); store.set('model', $('#model').value); $('#settings').hidden = true; }
+  if (act === 'delkey') { store.set('key', ''); $('#key').value = ''; }
+  if (act === 'close') $('#settings').hidden = true;
+  if (act === 'reset' && confirm('Прогресс өчүрүлсүнбү?')) { done = []; xp = 0; store.set('done', done); store.set('xp', xp); render(); }
+});
+$('#micBtn').onclick = () => {
+  if (rec) { hands = false; $('#handsBtn').classList.remove('on'); stopRec(); mood(''); status(''); return; }
+  if (speaking) { speakToken++; synth && synth.cancel(); speaking = false; }
+  listen();
+};
+$('#handsBtn').onclick = () => { hands = !hands; $('#handsBtn').classList.toggle('on', hands); if (hands) listen(); else { stopRec(); if (!speaking && !busy) { mood(''); status(''); } } };
+$('#form').onsubmit = e => { e.preventDefault(); if (busy) return; const v = $('#text').value; $('#text').value = ''; send(v); };
+$('#unlock').checked = store.get('unlock', false);
+$('#unlock').onchange = e => { store.set('unlock', e.target.checked); render(); };
+$('#rate').value = rate;
+$('#rate').oninput = e => { rate = +e.target.value; store.set('rate', rate); };
+const checked = store.get('checks', []);
+CHECKS.forEach((t, i) => {
+  const l = el('label', 'check'), c = el('input'); c.type = 'checkbox'; c.checked = checked.includes(i);
+  c.onchange = () => store.set('checks', $$('#checklist input').map((x, n) => x.checked ? n : null).filter(n => n !== null));
+  l.append(c, el('span', '', t)); $('#checklist').append(l);
+});
+RESCUE.forEach(r => { const c = el('div', 'card'); c.append(line(...r)); $('#rescue').append(c); });
+addEventListener('resize', render);
+synth && synth.getVoices();
+render();
+</script>
+</body>
+</html>
